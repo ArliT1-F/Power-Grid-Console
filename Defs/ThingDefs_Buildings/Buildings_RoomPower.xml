@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Circuit breaker: conducts power like a conduit; controls switchable devices in its own
+       enclosed room on its own network. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>EA_CircuitBreaker</defName>
+    <label>circuit breaker</label>
+    <description>A room breaker panel. It carries power like a conduit and can switch off the devices in the room it stands in: the whole room at once, the biggest consumer, or any one device. Restoring the room brings back exactly what the breaker cut.\n\nIt only affects switchable devices inside its own enclosed room that are on its own power network. Place a status beacon in the same room to see at a glance when the room needs attention.</description>
+    <thingClass>EnergeticsApplied.Building_CircuitBreaker</thingClass>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/CircuitBreaker</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <shadowData><volume>(0.5,0.4,0.4)</volume></shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.3</fillPercent>
+    <canOverlapZones>false</canOverlapZones>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToBuild>800</WorkToBuild>
+      <Mass>8</Mass>
+      <Flammability>0.4</Flammability>
+      <Beauty>-1</Beauty>
+    </statBases>
+    <costList>
+      <Steel>30</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+    </building>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsPower</li>
+    </thingCategories>
+    <designationCategory>Power</designationCategory>
+    <uiOrder>2210</uiOrder>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTransmitter</compClass>
+        <transmitsPower>true</transmitsPower>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>5</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Status beacon: lamp whose colour shows the paired breaker's room status. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>EA_StatusBeacon</defName>
+    <label>status beacon</label>
+    <description>A small signal lamp that pairs with the circuit breaker in its room. Green: the room is fine. Amber: the grid is struggling and this room is one of its biggest consumers. Red: the grid is in a critical state and this room is a major consumer or is losing power. Select the beacon to use the breaker's controls from where you are.</description>
+    <thingClass>EnergeticsApplied.Building_StatusBeacon</thingClass>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/StatusBeacon</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <shadowData><volume>(0.3,0.4,0.3)</volume></shadowData>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>14</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Mass>4</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>1</Beauty>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+    </building>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsPower</li>
+    </thingCategories>
+    <designationCategory>Power</designationCategory>
+    <uiOrder>2211</uiOrder>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>10</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3.5</glowRadius>
+        <glowColor>(200,200,190,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>3</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

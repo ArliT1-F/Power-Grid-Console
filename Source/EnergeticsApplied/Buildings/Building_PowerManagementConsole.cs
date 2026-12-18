@@ -10,13 +10,19 @@ namespace EnergeticsApplied
     /// The console building. It owns no electrical logic of its own: vanilla CompPowerTrader handles
     /// its 100 W draw, and CompPowerNetworkMonitor reads the network it is wired into.
     /// </summary>
-    public class Building_PowerManagementConsole : Building
+    public class Building_PowerManagementConsole : Building, IPowerControlSource
     {
         private CompPowerTrader powerTrader;
         private CompPowerNetworkMonitor monitor;
 
         public CompPowerTrader PowerTrader => powerTrader ?? (powerTrader = GetComp<CompPowerTrader>());
         public CompPowerNetworkMonitor Monitor => monitor ?? (monitor = GetComp<CompPowerNetworkMonitor>());
+
+        // IPowerControlSource: the console controls its whole network while it is powered.
+        public Building SourceBuilding => this;
+        public PowerNet ControlNet => PowerTrader?.PowerNet;
+        public bool ControlsOnline => Spawned && PowerTrader != null && PowerTrader.PowerNet != null && PowerTrader.PowerOn && !this.IsBrokenDown();
+        public bool InScope(Building target) => true;
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
@@ -76,5 +82,9 @@ namespace EnergeticsApplied
     public static class EnergeticsTextures
     {
         public static readonly Texture2D OpenConsoleIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/OpenConsole");
+        public static readonly Texture2D BreakerCutIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerCut");
+        public static readonly Texture2D BreakerRestoreIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerRestore");
+        public static readonly Texture2D BreakerBiggestIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerBiggest");
+        public static readonly Texture2D BreakerListIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerList");
     }
 }

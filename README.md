@@ -9,6 +9,7 @@ Console → its PowerNet → the devices on that network → monitoring and cont
 - **Control.** Switch devices on or off one at a time, by selection, or by category. Switching uses the vanilla on/off switch and takes effect **immediately**: no colonist has to walk over and flick it. Devices without a switch are listed read-only.
 - **Alerts.** State-based: one message when a condition starts and (optionally) one when it resolves, never one per update. Power deficit, insufficient generation, low battery (30%), critical battery (10%) and network disconnection.
 - **Vanilla electricity only.** No power simulation of its own, no automatic switching, never writes `CompPowerTrader.PowerOn`.
+- **Circuit breakers and status beacons.** A breaker controls only its own room: cut the whole room, cut the biggest consumer, or pick a device. A beacon in the same room glows green, amber or red to show which room to act on when the grid is in trouble.
 - **Control-room furniture.** Control desk, operator chair, server rack, breaker cabinet, distribution transformer and grid schematic board, drawn to match vanilla. Rooms with a console or enough of this furniture become a **control room**.
 - RimWorld **1.6 and 1.7**. No DLC, Harmony or other mods.
 

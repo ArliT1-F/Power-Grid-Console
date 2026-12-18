@@ -32,6 +32,16 @@ Alerts keep being evaluated while the console is wired in but unpowered: a defic
 
 When several consoles share a network, the one with the lowest thing id announces messages; every console still tracks and displays its own alerts. Only the set of active alert types and their start ticks is saved, so loading a game neither loses nor repeats notifications.
 
+## Rooms: breakers and beacons
+`IPowerControlSource` lets the console and the circuit breaker share one validated switching path. A breaker's scope is its own *enclosed* room (`ProperRoom`, not outdoors) **and** its own network; the validator adds `NotInRoom` to the usual checks. The breaker is a power transmitter (like vanilla's power switch), so it needs no power of its own. Devices it cuts are saved as references so "restore" brings back exactly those.
+
+Every `2 × MonitoringIntervalTicks` the map component scans each breaker's network once (shared across breakers on the same net), builds a room report (devices whose position is in the room, room draw, share of network, starved devices), marks the biggest-consuming room per network, and evaluates `RoomPowerEvaluator`:
+- network severity: critical on power deficit or critical battery, warning on generation shortfall or low battery;
+- the room counts when it is the biggest consumer among breaker rooms on that net or uses ≥ 25 % of consumption;
+- **critical** if the network is critical and the room counts or has starved devices; **warning** if the network is struggling and the room counts; otherwise **normal**.
+
+A status beacon pairs with the breaker in its room, swaps its texture and changes its `CompGlower` colour only when the status changes (`DirtyMapMesh`), and forwards the breaker's commands. Nothing here switches anything on its own.
+
 ## Performance
 - One scan per console every `MonitoringIntervalTicks` (default 60, range 30–600), staggered by thing id.
 - While the dashboard is open it refreshes the snapshot every 30 ticks; no scans happen while paused except straight after a switch.

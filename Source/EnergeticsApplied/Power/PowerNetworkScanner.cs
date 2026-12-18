@@ -50,6 +50,26 @@ namespace EnergeticsApplied
                 if (Finite(rated) && rated > 0f) snap.Stats.UnmetDemandWatts += rated;
             }
 
+            ScanInto(net, console, snap, tick);
+            return snap;
+        }
+
+        /// <summary>
+        /// Scans a network for a source that is not a console (e.g. a circuit breaker). The snapshot
+        /// status is Online whenever the net exists; <paramref name="exclude"/> is left out of the lists.
+        /// </summary>
+        public PowerNetworkSnapshot ScanNet(PowerNet net, Thing exclude, int tick)
+        {
+            var snap = new PowerNetworkSnapshot { Tick = tick, Version = ++version };
+            if (net == null) { snap.Status = ConsoleStatus.Disconnected; return snap; }
+            snap.NetworkId = RuntimeHelpers.GetHashCode(net);
+            snap.Status = ConsoleStatus.Online;
+            ScanInto(net, exclude, snap, tick);
+            return snap;
+        }
+
+        private void ScanInto(PowerNet net, Thing exclude, PowerNetworkSnapshot snap, int tick)
+        {
             seen.Clear();
             try
             {
@@ -58,7 +78,7 @@ namespace EnergeticsApplied
                 {
                     CompPowerTrader trader = traders[i];
                     Building building = trader?.parent as Building;
-                    if (building == null || building == console || building.Destroyed || !building.Spawned) continue;
+                    if (building == null || building == exclude || building.Destroyed || !building.Spawned) continue;
                     if (!seen.Add(building)) continue;
                     if (IsGenerator(trader)) snap.Generators.Add(ReadGenerator(building, trader, snap.Stats));
                     else snap.Devices.Add(ReadDevice(building, trader, snap.Stats));
@@ -82,7 +102,6 @@ namespace EnergeticsApplied
             {
                 seen.Clear();
             }
-            return snap;
         }
 
         /// <summary>Forget battery history, e.g. after the console is disconnected or rewired.</summary>

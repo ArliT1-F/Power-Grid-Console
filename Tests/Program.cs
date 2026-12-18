@@ -45,6 +45,7 @@ internal static class Program
         Persistence();
         DisabledAlerts();
         ListModel();
+        RoomStatus();
         Console.WriteLine($"Passed {passed}, failed {failed}");
         Environment.Exit(failed == 0 ? 0 : 1);
     }
@@ -173,6 +174,29 @@ internal static class Program
         Check(!m.IsActive(PowerAlertType.PowerDeficit) && !m.IsActive(PowerAlertType.InsufficientGeneration), "deficit warnings can be disabled");
         for (int i = 0; i < 100; i++) m.Evaluate(i % 2 == 0 ? Net(0, 0, 50, 1000) : Net(0, 0, 900, 1000), T(), 1000 + i * 1000);
         Check(m.History.Count <= PowerAlertManager.HistoryCap, "history is bounded");
+    }
+
+    private static void RoomStatus()
+    {
+        const float low = 0.30f, crit = 0.10f;
+        var healthy = Net(2000, 1000, 800, 1000).Stats;
+        Check(RoomPowerEvaluator.Evaluate(healthy, 900, 0, true, low, crit) == RoomPowerStatus.Normal, "healthy grid: big room is normal");
+
+        var draining = Net(500, 1000, 600, 1000).Stats;   // shortfall, batteries fine
+        Check(RoomPowerEvaluator.Evaluate(draining, 400, 0, false, low, crit) == RoomPowerStatus.Warning, "shortfall: 40% room is warning");
+        Check(RoomPowerEvaluator.Evaluate(draining, 100, 0, false, low, crit) == RoomPowerStatus.Normal, "shortfall: 10% room stays normal");
+        Check(RoomPowerEvaluator.Evaluate(draining, 100, 0, true, low, crit) == RoomPowerStatus.Warning, "shortfall: top room is warning even if small");
+
+        var deficit = Net(200, 200, 0, 0, starved: 4, unmet: 900).Stats;
+        Check(RoomPowerEvaluator.Evaluate(deficit, 150, 0, false, low, crit) == RoomPowerStatus.Critical, "deficit: 75% room is critical");
+        Check(RoomPowerEvaluator.Evaluate(deficit, 20, 2, false, low, crit) == RoomPowerStatus.Critical, "deficit: starved room is critical");
+        Check(RoomPowerEvaluator.Evaluate(deficit, 20, 0, false, low, crit) == RoomPowerStatus.Normal, "deficit: small unaffected room normal");
+
+        var lowBattery = Net(1000, 900, 50, 1000).Stats;   // 5% stored, generation covering load
+        Check(RoomPowerEvaluator.NetworkSeverity(lowBattery, low, crit) == AlertSeverity.Critical, "critical battery is critical severity");
+        Check(RoomPowerEvaluator.Evaluate(lowBattery, 0, 0, true, low, crit) == RoomPowerStatus.Normal, "top room drawing nothing is not flagged");
+        Check(Math.Abs(RoomPowerEvaluator.Share(250, healthy) - 0.25f) < 1e-6, "share");
+        Check(RoomPowerEvaluator.Share(100, Net(0, 0, 0, 0).Stats) == 0f, "share with no consumption");
     }
 
     private static PowerDeviceRecord D(int id, string label, DeviceCategory cat, float watts, bool ctrl)

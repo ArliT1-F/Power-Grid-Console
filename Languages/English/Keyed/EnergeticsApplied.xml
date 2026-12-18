@@ -129,10 +129,11 @@
 
   <!-- Control results -->
   <EA_Check_Ok>ok</EA_Check_Ok>
-  <EA_Check_ConsoleOffline>console offline</EA_Check_ConsoleOffline>
+  <EA_Check_ConsoleOffline>controller offline</EA_Check_ConsoleOffline>
   <EA_Check_TargetMissing>no longer exists</EA_Check_TargetMissing>
   <EA_Check_IsConsole>is the console itself</EA_Check_IsConsole>
   <EA_Check_NotOnNetwork>not on this network</EA_Check_NotOnNetwork>
+  <EA_Check_NotInRoom>not in this breaker's room</EA_Check_NotInRoom>
   <EA_Check_NoSwitch>no switch</EA_Check_NoSwitch>
   <EA_Check_NotPlayerOwned>not owned by your colony</EA_Check_NotPlayerOwned>
   <EA_Switch_Switched>switched</EA_Switch_Switched>
@@ -215,5 +216,35 @@
   <EA_Settings_PerformanceHeader>Performance</EA_Settings_PerformanceHeader>
   <EA_Settings_Interval>Network scan interval: {VALUE} ticks</EA_Settings_Interval>
   <EA_Settings_Reset>Reset to defaults</EA_Settings_Reset>
+
+  <!-- Circuit breaker and status beacon -->
+  <EA_Breaker_CutRoom>Cut room power</EA_Breaker_CutRoom>
+  <EA_Breaker_CutRoom_Desc>Switch off every switchable device in this room ({COUNT} on, drawing {WATTS}). The breaker remembers what it cut so you can restore exactly those devices.</EA_Breaker_CutRoom_Desc>
+  <EA_Breaker_NothingOn>Nothing switchable in this room is on.</EA_Breaker_NothingOn>
+  <EA_Breaker_Restore>Restore room power</EA_Breaker_Restore>
+  <EA_Breaker_Restore_Desc>Switch the {COUNT} device(s) this breaker cut back on.</EA_Breaker_Restore_Desc>
+  <EA_Breaker_AllOn>Room power on</EA_Breaker_AllOn>
+  <EA_Breaker_AllOn_Desc>Switch every switchable device in this room on.</EA_Breaker_AllOn_Desc>
+  <EA_Breaker_NothingOff>Nothing switchable in this room is off.</EA_Breaker_NothingOff>
+  <EA_Breaker_CutBiggest>Cut biggest consumer</EA_Breaker_CutBiggest>
+  <EA_Breaker_CutBiggest_Desc>Switch off {DEVICE}, the biggest consumer in this room ({WATTS}).</EA_Breaker_CutBiggest_Desc>
+  <EA_Breaker_CutBiggest_None>No switchable device in this room is drawing power.</EA_Breaker_CutBiggest_None>
+  <EA_Breaker_Devices>Room devices</EA_Breaker_Devices>
+  <EA_Breaker_Devices_Desc>List the devices in this room by power draw and switch any one of them.</EA_Breaker_Devices_Desc>
+  <EA_Breaker_NoDevices>No powered devices in this room.</EA_Breaker_NoDevices>
+  <EA_Breaker_Offline>Breaker offline.</EA_Breaker_Offline>
+  <EA_Breaker_NotEnclosed>Not in an enclosed room: the breaker only works indoors, inside walls and doors.</EA_Breaker_NotEnclosed>
+  <EA_Breaker_NotConnected>Not connected to a power network.</EA_Breaker_NotConnected>
+  <EA_Breaker_Inspect>Room: {COUNT} device(s), {WATTS} ({SHARE} of network)</EA_Breaker_Inspect>
+  <EA_Breaker_Status>Room status: {STATUS}</EA_Breaker_Status>
+  <EA_Breaker_HoldingCut>Holding {COUNT} device(s) off</EA_Breaker_HoldingCut>
+  <EA_RoomStatus_Unknown>unknown</EA_RoomStatus_Unknown>
+  <EA_RoomStatus_Normal>normal</EA_RoomStatus_Normal>
+  <EA_RoomStatus_Warning>warning: the grid is struggling and this room is a major consumer</EA_RoomStatus_Warning>
+  <EA_RoomStatus_Critical>critical: the grid cannot keep up and this room is a major consumer or losing power</EA_RoomStatus_Critical>
+  <EA_Beacon_NoBreaker>No circuit breaker in this room. Build one in the same room to pair this beacon.</EA_Beacon_NoBreaker>
+  <EA_RoomAlert_Label>Room power critical</EA_RoomAlert_Label>
+  <EA_RoomAlert_Desc>A status beacon is red: the power grid cannot keep up and this room is a major consumer or is losing power. Select the beacon or its circuit breaker to cut the biggest consumer or the whole room.</EA_RoomAlert_Desc>
+  <EA_RoomAlert_Line>Room drawing {WATTS} ({SHARE} of the network), {STARVED} device(s) without power</EA_RoomAlert_Line>
 
 </LanguageData>

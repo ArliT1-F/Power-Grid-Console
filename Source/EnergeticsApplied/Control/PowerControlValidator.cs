@@ -10,6 +10,7 @@ namespace EnergeticsApplied
         TargetMissing,
         IsConsole,
         NotOnNetwork,
+        NotInRoom,
         NoSwitch,
         NotPlayerOwned
     }
@@ -20,16 +21,17 @@ namespace EnergeticsApplied
     /// </summary>
     public static class PowerControlValidator
     {
-        public static ControlCheck Validate(Building_PowerManagementConsole console, Building target)
+        public static ControlCheck Validate(IPowerControlSource source, Building target)
         {
-            if (console == null || console.Destroyed || !console.Spawned) return ControlCheck.ConsoleOffline;
-            CompPowerTrader consolePower = console.PowerTrader;
-            PowerNet net = consolePower?.PowerNet;
-            if (net == null || !consolePower.PowerOn || console.IsBrokenDown()) return ControlCheck.ConsoleOffline;
+            Building self = source?.SourceBuilding;
+            if (self == null || self.Destroyed || !self.Spawned || !source.ControlsOnline) return ControlCheck.ConsoleOffline;
+            PowerNet net = source.ControlNet;
+            if (net == null) return ControlCheck.ConsoleOffline;
 
-            if (target == null || target.Destroyed || !target.Spawned || target.Map != console.Map) return ControlCheck.TargetMissing;
-            if (target == console) return ControlCheck.IsConsole;
+            if (target == null || target.Destroyed || !target.Spawned || target.Map != self.Map) return ControlCheck.TargetMissing;
+            if (target == self) return ControlCheck.IsConsole;
             if (!IsOnNetwork(target, net)) return ControlCheck.NotOnNetwork;
+            if (!source.InScope(target)) return ControlCheck.NotInRoom;
             if (target.GetComp<CompFlickable>() == null) return ControlCheck.NoSwitch;
             if (target.Faction != Faction.OfPlayer) return ControlCheck.NotPlayerOwned;
             return ControlCheck.Ok;

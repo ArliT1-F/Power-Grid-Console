@@ -47,9 +47,9 @@ namespace EnergeticsApplied
         private const int MaxLoggedTypes = 8;
         private static readonly HashSet<Type> LoggedTypes = new HashSet<Type>();
 
-        public static SwitchOutcome SetSwitch(Building_PowerManagementConsole console, Building target, bool on)
+        public static SwitchOutcome SetSwitch(IPowerControlSource source, Building target, bool on)
         {
-            ControlCheck check = PowerControlValidator.Validate(console, target);
+            ControlCheck check = PowerControlValidator.Validate(source, target);
             if (check != ControlCheck.Ok) return new SwitchOutcome { Result = SwitchResult.Refused, Check = check };
 
             CompFlickable flick = target.GetComp<CompFlickable>();

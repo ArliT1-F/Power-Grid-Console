@@ -18,6 +18,7 @@
     <Compile Include="../Source/EnergeticsApplied/Utilities/PowerMath.cs" />
     <Compile Include="../Source/EnergeticsApplied/Utilities/PowerFormatting.cs" />
     <Compile Include="../Source/EnergeticsApplied/UI/DeviceListModel.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Rooms/RoomPowerStatus.cs" />
     <Compile Include="*.cs" />
   </ItemGroup>
 </Project>

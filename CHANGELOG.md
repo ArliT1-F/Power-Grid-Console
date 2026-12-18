@@ -8,5 +8,7 @@
 - State-based alerts: power deficit, insufficient generation, low battery, critical battery, network disconnection; optional recovery messages; vanilla right-hand alerts.
 - Dark industrial dashboard with Overview, Devices, Batteries and Alerts tabs.
 - Control-room furniture (Furniture tab, Electricity): control desk (3x1, 150 W), operator chair, server rack (80 W), breaker cabinet, distribution transformer (2x2) and grid schematic board (2x1, 50 W). Powered pieces glow faintly and have vanilla switches, so the console can control them.
+- Circuit breaker (Power tab): conducts power; cuts or restores the switchable devices in its own enclosed room (restoring brings back exactly what it cut), cuts the biggest consumer, or switches any device from a list sorted by draw.
+- Status beacon: pairs with the breaker in its room and glows green / amber / red; red when the grid is critical and the room is a major consumer or is losing power. Selecting it offers the breaker's controls. A "Room power critical" alert points to red beacons.
 - "Control room" room type: rooms with a console or enough control-room furniture are named accordingly.
 - RimWorld 1.6 and 1.7. No DLC, Harmony or other dependencies.

@@ -22,7 +22,7 @@ namespace EnergeticsApplied
     /// </summary>
     public static class PowerBulkController
     {
-        public static BulkOperationResult Apply(Building_PowerManagementConsole console, IEnumerable<Building> targets, bool on)
+        public static BulkOperationResult Apply(IPowerControlSource source, IEnumerable<Building> targets, bool on, List<Building> switchedOut = null)
         {
             var result = new BulkOperationResult { TargetOn = on };
             var done = new HashSet<Building>();
@@ -30,10 +30,10 @@ namespace EnergeticsApplied
             {
                 if (target != null && !done.Add(target)) continue;
                 result.Requested++;
-                SwitchOutcome outcome = PowerDeviceController.SetSwitch(console, target, on);
+                SwitchOutcome outcome = PowerDeviceController.SetSwitch(source, target, on);
                 switch (outcome.Result)
                 {
-                    case SwitchResult.Switched: result.Switched++; break;
+                    case SwitchResult.Switched: result.Switched++; switchedOut?.Add(target); break;
                     case SwitchResult.AlreadyInState: result.AlreadyInState++; break;
                     case SwitchResult.Refused:
                         result.Skipped++;
@@ -44,7 +44,7 @@ namespace EnergeticsApplied
                     default: result.Failed++; break;
                 }
             }
-            console?.Monitor?.RequestRefresh();
+            (source as Building_PowerManagementConsole)?.Monitor?.RequestRefresh();
             return result;
         }
     }

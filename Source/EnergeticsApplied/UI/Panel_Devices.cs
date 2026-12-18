@@ -263,7 +263,7 @@ namespace EnergeticsApplied
                     }
                     else
                     {
-                        lastResult = DescribeFailure(d.Label, outcome);
+                        lastResult = BulkSummary.DescribeFailure(d.Label, outcome);
                         lastResultColor = ConsoleTheme.Warn;
                         SoundDefOf.ClickReject.PlayOneShotOnCamera();
                     }
@@ -276,7 +276,7 @@ namespace EnergeticsApplied
             BulkOperationResult result = PowerBulkController.Apply(console, targets, on);
             console.Monitor.RefreshNow();
             model.Invalidate();
-            lastResult = Summarize(result);
+            lastResult = BulkSummary.Describe(result);
             lastResultColor = result.Skipped + result.Failed > 0 ? ConsoleTheme.Warn : ConsoleTheme.Good;
             (result.Switched > 0 ? SoundDefOf.Tick_High : SoundDefOf.Tick_Low).PlayOneShotOnCamera();
         }
@@ -297,33 +297,5 @@ namespace EnergeticsApplied
             return list;
         }
 
-        public static string Summarize(BulkOperationResult r)
-        {
-            var sb = new StringBuilder();
-            sb.Append((r.TargetOn ? "EA_Bulk_SummaryOn" : "EA_Bulk_SummaryOff").Translate(r.Switched.Named("COUNT")));
-            if (r.AlreadyInState > 0) sb.Append("  ·  ").Append("EA_Bulk_Already".Translate(r.AlreadyInState.Named("COUNT")));
-            if (r.Skipped > 0)
-            {
-                sb.Append("  ·  ").Append("EA_Bulk_Skipped".Translate(r.Skipped.Named("COUNT"))).Append(" (");
-                bool first = true;
-                foreach (KeyValuePair<ControlCheck, int> kv in r.SkipReasons)
-                {
-                    if (!first) sb.Append(", ");
-                    sb.Append(PowerControlValidator.LabelKey(kv.Key).Translate()).Append(" ×").Append(kv.Value);
-                    first = false;
-                }
-                sb.Append(")");
-            }
-            if (r.Failed > 0) sb.Append("  ·  ").Append("EA_Bulk_Failed".Translate(r.Failed.Named("COUNT")));
-            return sb.ToString();
-        }
-
-        private static string DescribeFailure(string label, SwitchOutcome o)
-        {
-            string reason = o.Result == SwitchResult.Refused
-                ? PowerControlValidator.LabelKey(o.Check).Translate().ToString()
-                : PowerDeviceController.LabelKey(o.Result).Translate().ToString();
-            return "EA_Devices_SwitchFailed".Translate(label.Named("DEVICE"), reason.Named("REASON"));
-        }
     }
 }

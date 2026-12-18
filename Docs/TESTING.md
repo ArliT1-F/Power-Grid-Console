@@ -29,6 +29,11 @@ Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, an
 | 24 | Furniture placement | Build each control-room piece; rotate desk, chair and board through all four directions. | Correct sprites; chair is sittable and faces the desk; powered pieces glow only when powered. |
 | 25 | Furniture on the console | Wire the desk, rack and board to a console's network. | They appear in the device list (Utility) and switch from the console like any device. |
 | 26 | Control room | Enclose a console with a desk and chair; then a room with only racks + board (no console). | Room label reads "control room" in both; one server rack in a bedroom does not rename it. |
+| 27 | Breaker scope | Breaker in a walled kitchen; a stove inside, a lamp just outside the door, both on one grid. | Breaker lists and cuts only the stove. Outdoors, it shows "not in an enclosed room" and its buttons are disabled. |
+| 28 | Breaker cut / restore | Cut room power, manually switch one device back on, then Restore. | Cut is immediate; lever sprite drops; restore switches back exactly what was cut; survives save/load. |
+| 29 | Cut biggest consumer | Room with a smelter and a lamp. | Smelter is cut first; button names it and its draw. |
+| 30 | Beacon pairing and colours | Beacon in the breaker's room; drain the grid. | Pale with no breaker; green normally; amber on shortfall when the room is a major consumer; red on deficit; grey when unpowered; glow colour matches. |
+| 31 | Room alert | Make one beacon red. | "Room power critical" alert appears and jumps to that beacon; clears when the room recovers. |
 | 23 | Settings | Change thresholds, interval, grouping. | Take effect without restart; values persist. |
 
 Offline (no game): `python3 Tests/static_checks.py` and `dotnet run --project Tests/EnergeticsApplied.Tests.csproj -c Release`.
