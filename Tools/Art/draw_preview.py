@@ -16,15 +16,6 @@ g=np.full((H,W,3),(96,92,86),np.float32)+rng.normal(0,4,(H,W,1))
 for x in range(0,W,64): g[:,x:x+2]*=0.82
 for y in range(0,H,64): g[y:y+2,:]*=0.82
 img=Image.fromarray(np.clip(g,0,255).astype(np.uint8)).convert('RGBA')
-# conduit runs (simple dark pipe like vanilla's hidden conduit look)
-surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(surf)
-c.set_line_cap(cairo.LINE_CAP_ROUND)
-for lw,col in [(12,(0.05,0.05,0.05)),(7,(0.30,0.30,0.30)),(3,(0.45,0.45,0.45))]:
-    c.set_line_width(lw); c.set_source_rgb(*col)
-    c.move_to(150,40); c.line_to(150,0); c.stroke()
-    c.move_to(-10,40); c.line_to(330,40); c.stroke()
-buf=np.frombuffer(surf.get_data(),np.uint8).reshape(H,W,4)[...,[2,1,0,3]]
-img.alpha_composite(Image.fromarray(buf.copy(),'RGBA'))
 # drop shadow + console at 2x
 big=south.resize((320,320),Image.LANCZOS)
 sh=Image.new('RGBA',big.size,(0,0,0,0)); sh.putalpha(big.split()[3].point(lambda a:int(a*0.45)))

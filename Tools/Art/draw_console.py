@@ -9,7 +9,7 @@ from PIL import Image
 import pathlib
 OUT = str(pathlib.Path(__file__).resolve().parents[2])
 SS = 4                      # supersample factor
-CANVAS = 160                # final px: 2.5 cells at 64 px/cell (drawSize 2.5)
+CANVAS = 136                # final px: body plus a thin margin for the outline (drawSize 2.125)
 BODY = 128                  # 2x2 footprint at 64 px/cell
 C = CANVAS * SS
 B = BODY * SS
@@ -100,13 +100,11 @@ def details(c):
     """Everything that turns with the building. Drawn facing south in a square around the centre."""
     S = B * 0.84
     x0 = C / 2 - S / 2; y0 = C / 2 - S / 2 - B * 0.06
-    # back: conduit pipe along the rear edge feeding a junction box, cable stub leaving the footprint
+    # back: brass bus bar along the rear edge feeding a junction box (no external cable: wiring is up to the player)
     py = y0 + S * 0.06
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     for (lw, col) in [(26, OUTLINE), (18, BRASS_D), (10, BRASS)]:
         c.set_line_width(lw); src(c, col); c.move_to(x0 + S * 0.10, py); c.line_to(x0 + S * 0.92, py); c.stroke()
-    for (lw, col) in [(22, OUTLINE), (14, 0x3B3B3B), (6, 0x5A5A5A)]:
-        c.set_line_width(lw); src(c, col); c.move_to(x0 + S * 0.50, py); c.line_to(x0 + S * 0.50, y0 - B * 0.13); c.stroke()
     c.set_line_cap(cairo.LINE_CAP_BUTT)
     bevel_box(c, x0 + S * 0.40, py - S * 0.07, S * 0.20, S * 0.14, 6, 0x7A7A7A, 0x5E5E5E)
     for i in range(3):
