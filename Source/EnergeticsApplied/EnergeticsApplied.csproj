@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    One project, two binaries:
+      RimWorld 1.6  -> net472 against <RimWorld>/RimWorld*_Data/Managed   (Unity/Mono)
+      RimWorld 1.7  -> net10.0 against the <RimWorld> install root         (Waylith/.NET)
+    Select with -p:RimWorldGameVersion=1.6|1.7 (build.sh does this for you).
+  -->
+  <PropertyGroup>
+    <RimWorldGameVersion Condition="'$(RimWorldGameVersion)' == ''">1.7</RimWorldGameVersion>
+    <RimWorldManagedDir Condition="'$(RimWorldManagedDir)' == ''">$(RIMWORLD_MANAGED_DIR)</RimWorldManagedDir>
+    <RimWorldDir Condition="'$(RimWorldDir)' == ''">$(RIMWORLD_DIR)</RimWorldDir>
+    <TargetFramework Condition="'$(RimWorldGameVersion)' == '1.7'">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(RimWorldGameVersion)' != '1.7'">net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>EnergeticsApplied</AssemblyName>
+    <RootNamespace>EnergeticsApplied</RootNamespace>
+    <Version>0.1.0</Version>
+    <OutputPath>$(MSBuildThisFileDirectory)../../$(RimWorldGameVersion)/Assemblies/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DefineConstants Condition="'$(RimWorldGameVersion)' == '1.7'">$(DefineConstants);RW17</DefineConstants>
+    <DefineConstants Condition="'$(RimWorldGameVersion)' == '1.6'">$(DefineConstants);RW16</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RimWorldGameVersion)' == '1.6'">
+    <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManagedDir)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RimWorldManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(RimWorldManagedDir)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(RimWorldManagedDir)/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule" Condition="Exists('$(RimWorldManagedDir)/UnityEngine.InputLegacyModule.dll')"><HintPath>$(RimWorldManagedDir)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RimWorldGameVersion)' == '1.7'">
+    <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldDir)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityStubs"><HintPath>$(RimWorldDir)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Waylith"><HintPath>$(RimWorldDir)/Waylith.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Waylith.UnityCompat"><HintPath>$(RimWorldDir)/Waylith.UnityCompat.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateRimWorldReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(RimWorldGameVersion)' != '1.6' And '$(RimWorldGameVersion)' != '1.7'" Text="RimWorldGameVersion must be 1.6 or 1.7." />
+    <Error Condition="'$(RimWorldGameVersion)' == '1.6' And !Exists('$(RimWorldManagedDir)/Assembly-CSharp.dll')" Text="RimWorld 1.6: set RIMWORLD_MANAGED_DIR to the game's *_Data/Managed directory." />
+    <Error Condition="'$(RimWorldGameVersion)' == '1.7' And !Exists('$(RimWorldDir)/Assembly-CSharp.dll')" Text="RimWorld 1.7: set RIMWORLD_DIR to the game's install root (the folder containing Assembly-CSharp.dll)." />
+  </Target>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline checks for the game-independent logic. Not a substitute for in-game testing. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>EnergeticsApplied.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Source/EnergeticsApplied/Analytics/PowerAlert.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Analytics/PowerAlertManager.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Power/PowerTypes.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Power/PowerNetworkStatistics.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Power/PowerRecords.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Power/PowerNetworkSnapshot.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Utilities/PowerMath.cs" />
+    <Compile Include="../Source/EnergeticsApplied/Utilities/PowerFormatting.cs" />
+    <Compile Include="../Source/EnergeticsApplied/UI/DeviceListModel.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+name: Offline checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      # XML, translation keys, textures and metadata. No game files needed.
+      - run: python3 Tests/static_checks.py
+      # Alert state machine, aggregate battery math, trend inference and device list model.
+      # Building the mod itself needs RimWorld's assemblies and is done locally with build.sh.
+      - run: dotnet run --project Tests/EnergeticsApplied.Tests.csproj -c Release
