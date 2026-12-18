@@ -66,6 +66,9 @@
       <li Class="CompProperties_Breakdownable"/>
       <li Class="EnergeticsApplied.CompProperties_PowerNetworkMonitor"/>
     </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>40</roomScore></li>
+    </modExtensions>
   </ThingDef>
 
 </Defs>

@@ -35,9 +35,25 @@ for prefix, e, suffixes in [('EA_ConsoleStatus_', 'ConsoleStatus', ['']), ('EA_T
 for k in sorted(used - keys): fails.append('missing translation key ' + k)
 for k in sorted(keys - used): fails.append('unused translation key ' + k)
 
-for tex in re.findall(r'<texPath>([^<]+)</texPath>', open('Defs/ThingDefs_Buildings/Buildings_PowerConsole.xml').read()):
-    for rot in ('north', 'east', 'south', 'west'):
-        check(os.path.isfile(f'Textures/{tex}_{rot}.png'), f'missing texture {tex}_{rot}.png')
+for defs_file in glob.glob('Defs/**/*.xml', recursive=True):
+    for td in ET.parse(defs_file).getroot().iter('ThingDef'):
+        gd = td.find('graphicData')
+        if gd is None or gd.find('texPath') is None: continue
+        tex = gd.find('texPath').text
+        cls = gd.find('graphicClass').text if gd.find('graphicClass') is not None else 'Graphic_Single'
+        names = [f'{tex}_{r}' for r in ('north', 'east', 'south', 'west')] if cls == 'Graphic_Multi' else [tex]
+        for n in names:
+            check(os.path.isfile(f'Textures/{n}.png'), f'missing texture {n}.png ({td.findtext("defName")})')
+        for ext in td.iter('li'):
+            if ext.get('Class', '').startswith('EnergeticsApplied.'):
+                cls_name = ext.get('Class').split('.', 1)[1]
+                check(re.search(r'class ' + cls_name + r'\b', src) is not None, f'{td.findtext("defName")}: unknown class {cls_name}')
+        tc = td.findtext('thingClass')
+        if tc and tc.startswith('EnergeticsApplied.'):
+            check(re.search(r'class ' + tc.split('.', 1)[1] + r'\b', src) is not None, f'unknown thingClass {tc}')
+    for rr in ET.parse(defs_file).getroot().iter('RoomRoleDef'):
+        wc = rr.findtext('workerClass')
+        check(re.search(r'class ' + wc.split('.', 1)[1] + r'\b', src) is not None, f'unknown workerClass {wc}')
 for tex in re.findall(r'ContentFinder<Texture2D>\.Get\("([^"]+)"', src):
     check(os.path.isfile(f'Textures/{tex}.png'), f'missing texture {tex}.png')
 check(os.path.isfile('About/Preview.png'), 'missing About/Preview.png')

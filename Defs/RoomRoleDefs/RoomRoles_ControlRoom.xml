@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- A room is named "control room" when its power-management furniture outweighs other uses
+       (see RoomRoleWorker_ControlRoom for the scoring). -->
+  <RoomRoleDef>
+    <defName>EA_ControlRoom</defName>
+    <label>control room</label>
+    <workerClass>EnergeticsApplied.RoomRoleWorker_ControlRoom</workerClass>
+    <relatedStats>
+      <li>Beauty</li>
+      <li>Cleanliness</li>
+      <li>Wealth</li>
+      <li>Space</li>
+      <li>Impressiveness</li>
+    </relatedStats>
+  </RoomRoleDef>
+
+</Defs>

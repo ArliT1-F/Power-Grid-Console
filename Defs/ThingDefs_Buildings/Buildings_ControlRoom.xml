@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Control-room furniture. Balancing values are kept here so they can be tuned without code.
+       Each piece carries a control-room score (EnergeticsApplied.ControlRoomFurniture) used by the
+       "control room" room role; powered pieces have vanilla switches, so the console can control them. -->
+
+  <ThingDef Name="EA_ControlRoomBase" ParentName="FurnitureBase" Abstract="True">
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <castEdgeShadows>true</castEdgeShadows>
+    <canOverlapZones>false</canOverlapZones>
+    <leaveResourcesWhenKilled>true</leaveResourcesWhenKilled>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+    </building>
+  </ThingDef>
+
+  <!-- Operator desk: three monitors and keyboards -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_ControlDesk</defName>
+    <label>control desk</label>
+    <description>A three-screen operator desk for watching over a colony's electrical systems. Purely atmospheric, but it hums reassuringly and gives off a faint screen glow. Place an operator chair in front of it.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/ControlDesk</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.125,1.125)</drawSize>
+      <shadowData><volume>(2.8,0.4,0.8)</volume></shadowData>
+    </graphicData>
+    <size>(3,1)</size>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <pathCost>42</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Mass>30</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>2</Beauty>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <constructionSkillPrerequisite>5</constructionSkillPrerequisite>
+    <uiOrder>2600</uiOrder>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>150</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Glower">
+        <glowRadius>2.5</glowRadius>
+        <glowColor>(170,190,200,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>20</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Swivel chair -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_OperatorChair</defName>
+    <label>operator chair</label>
+    <description>A padded swivel chair for long shifts at the control desk. Can be used at tables, work stations, and elsewhere.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/OperatorChair</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <shadowData><volume>(0.3,0.3,0.3)</volume></shadowData>
+    </graphicData>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <castEdgeShadows>false</castEdgeShadows>
+    <pathCost>30</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <replaceTags>
+      <li>Chair</li>
+    </replaceTags>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>1500</WorkToBuild>
+      <Mass>6</Mass>
+      <Flammability>0.8</Flammability>
+      <Beauty>3</Beauty>
+      <Comfort>0.72</Comfort>
+    </statBases>
+    <costList>
+      <Steel>40</Steel>
+      <Cloth>20</Cloth>
+    </costList>
+    <building>
+      <isSittable>true</isSittable>
+    </building>
+    <uiOrder>2601</uiOrder>
+    <comps>
+      <li><compClass>CompQuality</compClass></li>
+    </comps>
+  </ThingDef>
+
+  <!-- Server rack -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_ServerRack</defName>
+    <label>server rack</label>
+    <description>A cabinet of blinking relay and logging hardware. It keeps a record of every flicker on the grid, or at least looks like it does.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/ServerRack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <shadowData><volume>(0.8,0.8,0.8)</volume></shadowData>
+    </graphicData>
+    <pathCost>70</pathCost>
+    <fillPercent>0.85</fillPercent>
+    <blockWind>true</blockWind>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>25</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>60</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <uiOrder>2602</uiOrder>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>80</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Glower">
+        <glowRadius>1.5</glowRadius>
+        <glowColor>(150,190,150,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>10</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Breaker cabinet -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_BreakerCabinet</defName>
+    <label>breaker cabinet</label>
+    <description>A steel cabinet of circuit breakers with a warning plate on the door. Decorative: the colony's real switching is done from the power management console.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/BreakerCabinet</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <shadowData><volume>(0.8,0.8,0.8)</volume></shadowData>
+    </graphicData>
+    <pathCost>70</pathCost>
+    <fillPercent>0.8</fillPercent>
+    <blockWind>true</blockWind>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Mass>20</Mass>
+      <Flammability>0.4</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>50</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <uiOrder>2603</uiOrder>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>8</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Distribution transformer -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_Transformer</defName>
+    <label>distribution transformer</label>
+    <description>A heavy oil-cooled transformer with brass bushings and cooling fins. Decorative: it does not alter the power network, but no control room looks complete without one.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/Transformer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.125,2.125)</drawSize>
+      <shadowData><volume>(1.8,1.0,1.8)</volume></shadowData>
+    </graphicData>
+    <size>(2,2)</size>
+    <passability>Impassable</passability>
+    <fillPercent>0.75</fillPercent>
+    <blockWind>true</blockWind>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <statBases>
+      <MaxHitPoints>300</MaxHitPoints>
+      <WorkToBuild>3500</WorkToBuild>
+      <Mass>80</Mass>
+      <Flammability>0.3</Flammability>
+      <Beauty>0</Beauty>
+    </statBases>
+    <costList>
+      <Steel>150</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <building>
+      <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+    </building>
+    <uiOrder>2604</uiOrder>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>12</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Grid schematic board -->
+  <ThingDef ParentName="EA_ControlRoomBase">
+    <defName>EA_GridBoard</defName>
+    <label>grid schematic board</label>
+    <description>A lit mimic board showing busbars, feeders and breaker states. Purely atmospheric, but it makes any room feel like the heart of the grid.</description>
+    <graphicData>
+      <texPath>Things/Building/EnergeticsApplied/GridBoard</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2.125,1.125)</drawSize>
+      <shadowData><volume>(1.8,0.6,0.6)</volume></shadowData>
+    </graphicData>
+    <size>(2,1)</size>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+      <Mass>15</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>3</Beauty>
+    </statBases>
+    <costList>
+      <Steel>80</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <uiOrder>2605</uiOrder>
+    <comps>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <basePowerConsumption>50</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Flickable"/>
+      <li Class="CompProperties_Glower">
+        <glowRadius>2</glowRadius>
+        <glowColor>(200,180,120,0)</glowColor>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="EnergeticsApplied.ControlRoomFurniture"><roomScore>15</roomScore></li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

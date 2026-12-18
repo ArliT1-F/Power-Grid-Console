@@ -26,6 +26,9 @@ Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, an
 | 20 | Map unload / reload | Console on a temporary map (caravan site), leave and return / or reload. | No errors; console works after returning. |
 | 21 | Multiple consoles, one network | Two consoles on the same grid. | Each shows the same data; each alert announced once, not twice. |
 | 22 | Rotation | Place console facing N/E/S/W. | Correct sprite for each direction. |
+| 24 | Furniture placement | Build each control-room piece; rotate desk, chair and board through all four directions. | Correct sprites; chair is sittable and faces the desk; powered pieces glow only when powered. |
+| 25 | Furniture on the console | Wire the desk, rack and board to a console's network. | They appear in the device list (Utility) and switch from the console like any device. |
+| 26 | Control room | Enclose a console with a desk and chair; then a room with only racks + board (no console). | Room label reads "control room" in both; one server rack in a bedroom does not rename it. |
 | 23 | Settings | Change thresholds, interval, grouping. | Take effect without restart; values persist. |
 
 Offline (no game): `python3 Tests/static_checks.py` and `dotnet run --project Tests/EnergeticsApplied.Tests.csproj -c Release`.
