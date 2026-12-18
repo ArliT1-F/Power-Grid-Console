@@ -17,6 +17,8 @@ namespace EnergeticsApplied
         public int NonControllableCount;
         public int ActiveDeviceCount;
         public int UnpoweredWantingCount;
+        /// <summary>Devices in rooms without a powered status beacon: their readings are hidden from the console.</summary>
+        public int UnmonitoredCount;
         public int GeneratorCount;
         public int BatteryCount;
         public int StunnedBatteryCount;

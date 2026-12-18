@@ -54,6 +54,11 @@ namespace EnergeticsApplied
         public RoomPowerStatus Status = RoomPowerStatus.Unknown;
         public bool Enclosed;
         public bool Connected;
+        /// <summary>A powered status beacon on this network is mounted in the room: readings are trustworthy.</summary>
+        public bool Monitored;
+        /// <summary>A circuit breaker on this network stands in the room.</summary>
+        public bool HasBreaker;
+        public int RoomId;
         public int NetworkId;
         public float RoomWatts;
         public float Share;

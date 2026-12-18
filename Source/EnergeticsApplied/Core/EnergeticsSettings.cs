@@ -2,12 +2,6 @@ using Verse;
 
 namespace EnergeticsApplied
 {
-    public enum DeviceGrouping
-    {
-        None = 0,
-        Category = 1
-    }
-
     /// <summary>Global, persisted preferences. Never holds runtime game objects.</summary>
     public sealed class EnergeticsSettings : ModSettings
     {
@@ -48,6 +42,7 @@ namespace EnergeticsApplied
             CriticalBatteryPercent = Clamp(CriticalBatteryPercent, 1, 95);
             LowBatteryPercent = Clamp(LowBatteryPercent, CriticalBatteryPercent + 1, 99);
             DeficitSustainTicks = Clamp(DeficitSustainTicks, 0, 60000);
+            if ((int)DefaultGrouping < 0 || (int)DefaultGrouping > 2) DefaultGrouping = DeviceGrouping.Category;
         }
 
         public AlertThresholds ToThresholds()

@@ -27,6 +27,21 @@ namespace EnergeticsApplied
         BrokenDown = 2
     }
 
+    /// <summary>How the console's device list is grouped.</summary>
+    public enum DeviceGrouping
+    {
+        None = 0,
+        Category = 1,
+        Room = 2
+    }
+
+    /// <summary>Whether a device stands outdoors or inside an enclosed room (walled, roofed or not).</summary>
+    public enum DevicePlacement
+    {
+        Outdoors = 0,
+        Room = 1
+    }
+
     public enum DeviceCategory
     {
         Production = 0,

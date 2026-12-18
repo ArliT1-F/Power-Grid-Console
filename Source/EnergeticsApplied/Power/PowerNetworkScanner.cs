@@ -51,7 +51,102 @@ namespace EnergeticsApplied
             }
 
             ScanInto(net, console, snap, tick);
+            ApplyRoomLinks(snap, net, console.Map);
             return snap;
+        }
+
+        /// <summary>
+        /// Decides what the console may see and do for each device, from where it stands:
+        /// outdoors, readings are visible but nothing is switchable from the console; inside an
+        /// enclosed room, readings need a powered status beacon on this network and switching needs
+        /// a circuit breaker on this network. Also builds the per-room summaries for the Rooms tab.
+        /// </summary>
+        private void ApplyRoomLinks(PowerNetworkSnapshot snap, PowerNet net, Map map)
+        {
+            PowerConsoleMapComponent rooms = map?.GetComponent<PowerConsoleMapComponent>();
+            var byRoom = new Dictionary<int, PowerRoomSummary>();
+            var roomRefs = new Dictionary<int, Room>();
+            PowerNetworkStatistics stats = snap.Stats;
+
+            for (int i = 0; i < snap.Devices.Count; i++)
+            {
+                PowerDeviceRecord d = snap.Devices[i];
+                Room room = rooms?.EnclosedRoomOf(d.Building);
+                PowerRoomSummary group;
+                if (room == null)
+                {
+                    d.Placement = DevicePlacement.Outdoors;
+                    d.RoomId = 0;
+                    d.Monitored = true;
+                    d.Controllable = false;
+                    if (!byRoom.TryGetValue(0, out group))
+                    {
+                        group = new PowerRoomSummary { RoomId = 0, Outdoors = true };
+                        byRoom[0] = group;
+                    }
+                }
+                else
+                {
+                    d.Placement = DevicePlacement.Room;
+                    d.RoomId = room.ID;
+                    if (!byRoom.TryGetValue(room.ID, out group))
+                    {
+                        Building_CircuitBreaker breaker = rooms.BreakerFor(room, net);
+                        group = new PowerRoomSummary
+                        {
+                            RoomId = room.ID,
+                            HasBeacon = rooms.MonitorFor(room, net) != null,
+                            HasBreaker = breaker != null,
+                            Breaker = breaker
+                        };
+                        RoomPowerReport report = rooms.ReportFor(room, net);
+                        if (report != null && group.HasBeacon) group.Status = report.Status;
+                        byRoom[room.ID] = group;
+                        roomRefs[room.ID] = room;
+                    }
+                    d.Monitored = group.HasBeacon;
+                    d.Controllable = d.HasSwitch && group.HasBreaker;
+                }
+
+                group.DeviceCount++;
+                if (d.Controllable) group.ControllableCount++;
+                group.Watts += d.CurrentWatts;
+                if (group.Monitored && (group.Biggest == null || d.CurrentWatts > group.Biggest.CurrentWatts)) group.Biggest = d;
+                if (d.Controllable) stats.ControllableCount++; else stats.NonControllableCount++;
+                if (!d.Monitored) stats.UnmonitoredCount++;
+            }
+
+            // Labels like "Workshop", "Workshop 2" from the vanilla room role, ordered by room id.
+            var ids = new List<int>(roomRefs.Keys);
+            ids.Sort();
+            var roleCounts = new Dictionary<string, int>();
+            foreach (int id in ids)
+            {
+                Room room = roomRefs[id];
+                string role = room.Role != null ? room.Role.LabelCap.ToString() : "EA_Room_Unnamed".Translate().ToString();
+                if (role.NullOrEmpty()) role = "EA_Room_Unnamed".Translate();
+                int n;
+                roleCounts.TryGetValue(role, out n);
+                roleCounts[role] = ++n;
+                byRoom[id].Label = n == 1 ? role : role + " " + n;
+            }
+            if (byRoom.ContainsKey(0)) byRoom[0].Label = "EA_Room_Outdoors".Translate();
+
+            foreach (PowerRoomSummary g in byRoom.Values)
+            {
+                g.Share = RoomPowerEvaluator.Share(g.Watts, stats);
+                if (g.Biggest != null && g.Biggest.CurrentWatts <= 0.5f) g.Biggest = null;
+                if (!g.Monitored) g.Biggest = null;
+            }
+            for (int i = 0; i < snap.Devices.Count; i++)
+            {
+                PowerDeviceRecord d = snap.Devices[i];
+                d.RoomLabel = byRoom[d.RoomId].Label;
+            }
+
+            // Rooms first (by label), outdoors last.
+            snap.Rooms.AddRange(byRoom.Values);
+            snap.Rooms.Sort((a, b) => a.Outdoors != b.Outdoors ? (a.Outdoors ? 1 : -1) : string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>
@@ -80,6 +175,13 @@ namespace EnergeticsApplied
                     Building building = trader?.parent as Building;
                     if (building == null || building == exclude || building.Destroyed || !building.Spawned) continue;
                     if (!seen.Add(building)) continue;
+                    if (building is Building_StatusBeacon)
+                    {
+                        // Monitoring infrastructure: counted in the totals, not listed as a device.
+                        float o = trader.PowerOutput;
+                        if (trader.PowerOn && Finite(o)) snap.Stats.ConsumptionWatts += Math.Max(0f, -o);
+                        continue;
+                    }
                     if (IsGenerator(trader)) snap.Generators.Add(ReadGenerator(building, trader, snap.Stats));
                     else snap.Devices.Add(ReadDevice(building, trader, snap.Stats));
                 }
@@ -129,7 +231,7 @@ namespace EnergeticsApplied
                 Label = building.LabelCap,
                 Category = DeviceClassifier.Classify(building),
                 Switch = flick == null ? DeviceSwitchState.NoSwitch : flick.SwitchIsOn ? DeviceSwitchState.On : DeviceSwitchState.Off,
-                Controllable = flick != null && building.Faction == Faction.OfPlayer
+                HasSwitch = flick != null && building.Faction == Faction.OfPlayer
             };
 
             float configured = trader.Props != null ? trader.Props.PowerConsumption : 0f;
@@ -143,7 +245,6 @@ namespace EnergeticsApplied
             r.CurrentWatts = trader.PowerOn && Finite(output) ? Math.Max(0f, -output) : 0f;
 
             stats.DeviceCount++;
-            if (r.Controllable) stats.ControllableCount++; else stats.NonControllableCount++;
             stats.ConsumptionWatts += r.CurrentWatts;
             if (r.IsActive) stats.ActiveDeviceCount++;
             if (r.Electrical == DeviceElectricalState.Unpowered && r.Switch != DeviceSwitchState.Off)

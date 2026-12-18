@@ -54,37 +54,53 @@
     </modExtensions>
   </ThingDef>
 
-  <!-- Status beacon: lamp whose colour shows the paired breaker's room status. -->
+  <!-- Status beacon: wall-mounted, always-on room monitor (no switch). Mounted like vanilla's wall lamp. -->
   <ThingDef ParentName="BuildingBase">
     <defName>EA_StatusBeacon</defName>
     <label>status beacon</label>
-    <description>A small signal lamp that pairs with the circuit breaker in its room. Green: the room is fine. Amber: the grid is struggling and this room is one of its biggest consumers. Red: the grid is in a critical state and this room is a major consumer or is losing power. Select the beacon to use the breaker's controls from where you are.</description>
+    <description>A wall-mounted room monitor with a signal lamp. While connected and powered it measures every device in the room it faces and reports to any power management console on the same network. Without a beacon, a console cannot see how much each device in that room draws.
+
+Its lamp shows the room's status. Green: fine. Amber: the grid is struggling and this room is one of its biggest consumers. Red: the grid is in a critical state and this room is a major consumer or is losing power. It has no switch: it stays on whenever it has power. Select it to use the controls of the circuit breaker in the same room.</description>
     <thingClass>EnergeticsApplied.Building_StatusBeacon</thingClass>
+    <rotatable>true</rotatable>
     <graphicData>
       <texPath>Things/Building/EnergeticsApplied/StatusBeacon</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1.125,1.125)</drawSize>
-      <shadowData><volume>(0.3,0.4,0.3)</volume></shadowData>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+      <drawOffsetNorth>(0,0,0.9)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0,-0.9)</drawOffsetSouth>
+      <drawOffsetWest>(-0.9,0,0)</drawOffsetWest>
+      <drawOffsetEast>(0.9,0,0)</drawOffsetEast>
+      <damageData>
+        <enabled>false</enabled>
+      </damageData>
     </graphicData>
-    <altitudeLayer>Building</altitudeLayer>
-    <passability>PassThroughOnly</passability>
-    <pathCost>14</pathCost>
-    <fillPercent>0.15</fillPercent>
-    <rotatable>false</rotatable>
+    <uiIconPath>Things/Building/EnergeticsApplied/StatusBeacon_MenuIcon</uiIconPath>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <terrainAffordanceNeeded IsNull="True" />
+    <overrideMinifiedRot>North</overrideMinifiedRot>
+    <minifiedDrawOffset>(0, 0, 0.2)</minifiedDrawOffset>
     <statBases>
-      <MaxHitPoints>50</MaxHitPoints>
-      <WorkToBuild>500</WorkToBuild>
-      <Mass>4</Mass>
+      <MaxHitPoints>35</MaxHitPoints>
+      <WorkToBuild>400</WorkToBuild>
+      <Mass>2</Mass>
       <Flammability>0.5</Flammability>
       <Beauty>1</Beauty>
     </statBases>
     <costList>
-      <Steel>20</Steel>
+      <Steel>15</Steel>
       <ComponentIndustrial>1</ComponentIndustrial>
     </costList>
     <building>
+      <isEdifice>false</isEdifice>
+      <isAttachment>true</isAttachment>
       <destroySound>BuildingDestroyed_Metal_Small</destroySound>
     </building>
+    <placeWorkers>
+      <li>Placeworker_AttachedToWall</li>
+    </placeWorkers>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories>
       <li>BuildingsPower</li>
@@ -97,11 +113,10 @@
     <comps>
       <li Class="CompProperties_Power">
         <compClass>CompPowerTrader</compClass>
-        <basePowerConsumption>10</basePowerConsumption>
+        <basePowerConsumption>1</basePowerConsumption>
       </li>
-      <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_Glower">
-        <glowRadius>3.5</glowRadius>
+        <glowRadius>2.5</glowRadius>
         <glowColor>(200,200,190,0)</glowColor>
       </li>
     </comps>

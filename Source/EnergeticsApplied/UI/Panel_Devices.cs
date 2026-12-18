@@ -29,7 +29,7 @@ namespace EnergeticsApplied
             {
                 EnergeticsSettings s = EnergeticsAppliedMod.Settings;
                 model.ShowNonControllable = s.ShowNonControllableDevices;
-                model.Grouped = s.DefaultGrouping == DeviceGrouping.Category;
+                model.GroupBy = s.DefaultGrouping;
                 initialised = true;
             }
             if (snap.Devices.Count == 0)
@@ -113,7 +113,8 @@ namespace EnergeticsApplied
             x += 106f;
             if (ConsoleTheme.Button(new Rect(x, r.y, 120f, r.height), "EA_Devices_ControllableOnly".Translate(), true, model.ControllableOnly)) model.ControllableOnly = !model.ControllableOnly;
             x += 126f;
-            if (ConsoleTheme.Button(new Rect(x, r.y, 96f, r.height), "EA_Devices_Group".Translate(), true, model.Grouped)) model.Grouped = !model.Grouped;
+            if (ConsoleTheme.Button(new Rect(x, r.y, 140f, r.height), "EA_Devices_GroupBy".Translate(("EA_Group_" + model.GroupBy).Translate().Named("MODE")), true, model.GroupBy != DeviceGrouping.None))
+                model.GroupBy = (DeviceGrouping)(((int)model.GroupBy + 1) % 3);
         }
 
         private void DrawBulkBar(Rect r, Building_PowerManagementConsole console, PowerNetworkSnapshot snap, bool controls)
@@ -174,9 +175,10 @@ namespace EnergeticsApplied
         {
             ConsoleTheme.Fill(row, ConsoleTheme.PanelRaised);
             ConsoleTheme.Fill(new Rect(row.x, row.y + 6f, 3f, row.height - 12f), ConsoleTheme.Accent);
-            ConsoleTheme.Label(new Rect(row.x + 12f, row.y, 300f, row.height),
-                DeviceClassifier.LabelKey(h.Category).Translate().ToString().ToUpperInvariant() + "  ·  " + h.HeaderCount + "  ·  " + PowerFormatting.Watts(h.HeaderWatts),
-                ConsoleTheme.TextDim, GameFont.Tiny);
+            string name = h.HeaderLabel ?? DeviceClassifier.LabelKey(h.Category).Translate().ToString();
+            string total = h.HeaderMonitored ? PowerFormatting.Watts(h.HeaderWatts) : "EA_NoReading".Translate().ToString();
+            ConsoleTheme.Label(new Rect(row.x + 12f, row.y, 420f, row.height),
+                name.ToUpperInvariant() + "  ·  " + h.HeaderCount + "  ·  " + total, ConsoleTheme.TextDim, GameFont.Tiny);
             // Select all controllable devices of this group with one click.
             var sel = new Rect(row.xMax - CtrlW - 120f, row.y + 3f, 110f, row.height - 6f);
             if (ConsoleTheme.Button(sel, "EA_Devices_SelectGroup".Translate()))
@@ -184,7 +186,8 @@ namespace EnergeticsApplied
                 for (int i = 0; i < model.Visible.Count; i++)
                 {
                     PowerDeviceRecord d = model.Visible[i];
-                    if (d.Category == h.Category && d.Controllable) model.Selected.Add(d.ThingId);
+                    bool inGroup = h.HeaderLabel != null ? d.RoomId == h.RoomId : d.Category == h.Category;
+                    if (inGroup && d.Controllable) model.Selected.Add(d.ThingId);
                 }
             }
         }
@@ -209,6 +212,11 @@ namespace EnergeticsApplied
             float nameW = row.width - CheckW - CatW - DrawW - SwitchW - ElecW - CtrlW;
             var nameRect = new Rect(x, row.y, nameW - 6f, row.height);
             ConsoleTheme.Label(nameRect, d.Label, ConsoleTheme.TextColor);
+            if (model.GroupBy != DeviceGrouping.Room && !d.RoomLabel.NullOrEmpty())
+            {
+                float lw = Text.CalcSize(d.Label).x;
+                ConsoleTheme.Label(new Rect(nameRect.x + lw + 8f, row.y, Mathf.Max(0f, nameRect.width - lw - 8f), row.height), d.RoomLabel, ConsoleTheme.TextFaint, GameFont.Tiny);
+            }
             if (Widgets.ButtonInvisible(nameRect) && d.Building != null && d.Building.Spawned) CameraJumper.TryJumpAndSelect(d.Building);
             TooltipHandler.TipRegion(nameRect, "EA_Devices_JumpTip".Translate());
             x += nameW;
@@ -216,23 +224,27 @@ namespace EnergeticsApplied
             ConsoleTheme.Label(new Rect(x, row.y, CatW, row.height), DeviceClassifier.LabelKey(d.Category).Translate(), ConsoleTheme.TextDim, GameFont.Tiny);
             x += CatW;
             var drawRect = new Rect(x, row.y, DrawW - 8f, row.height);
-            ConsoleTheme.Label(drawRect, watts, d.IsActive ? ConsoleTheme.TextColor : ConsoleTheme.TextFaint, GameFont.Small, TextAnchor.MiddleRight);
-            if (d.ConfiguredWatts.HasValue)
+            ConsoleTheme.Label(drawRect, watts, d.Monitored && d.IsActive ? ConsoleTheme.TextColor : ConsoleTheme.TextFaint, GameFont.Small, TextAnchor.MiddleRight);
+            if (!d.Monitored) TooltipHandler.TipRegion(drawRect, "EA_Devices_UnmonitoredTip".Translate());
+            else if (d.ConfiguredWatts.HasValue)
                 TooltipHandler.TipRegion(drawRect, "EA_Devices_ConfiguredTip".Translate(PowerFormatting.Watts(d.ConfiguredWatts.Value).Named("WATTS")));
             x += DrawW;
 
             string sw; Color swc;
-            switch (d.Switch)
+            // Without a beacon the console only knows switch positions it controls (via a breaker).
+            DeviceSwitchState shownSwitch = d.Monitored || d.Controllable ? d.Switch : DeviceSwitchState.NoSwitch;
+            switch (shownSwitch)
             {
                 case DeviceSwitchState.On: sw = "EA_Switch_On".Translate(); swc = ConsoleTheme.Good; break;
                 case DeviceSwitchState.Off: sw = "EA_Switch_Off".Translate(); swc = ConsoleTheme.Critical; break;
-                default: sw = "EA_Switch_None".Translate(); swc = ConsoleTheme.TextFaint; break;
+                default: sw = d.Monitored ? "EA_Switch_None".Translate().ToString() : "—"; swc = ConsoleTheme.TextFaint; break;
             }
             ConsoleTheme.Pill(new Rect(x + 8f, row.y + 5f, SwitchW - 20f, row.height - 10f), sw, swc);
             x += SwitchW;
 
             string el; Color elc;
-            switch (d.Electrical)
+            if (!d.Monitored) { el = "EA_Electrical_NoBeacon".Translate(); elc = ConsoleTheme.TextFaint; }
+            else switch (d.Electrical)
             {
                 case DeviceElectricalState.Powered: el = "EA_Electrical_Powered".Translate(); elc = ConsoleTheme.Good; break;
                 case DeviceElectricalState.BrokenDown: el = "EA_Electrical_BrokenDown".Translate(); elc = ConsoleTheme.Critical; break;
@@ -244,8 +256,12 @@ namespace EnergeticsApplied
             var ctrl = new Rect(x + 6f, row.y + 3f, CtrlW - 12f, row.height - 6f);
             if (!d.Controllable)
             {
-                ConsoleTheme.Label(ctrl, "EA_Devices_ReadOnly".Translate(), ConsoleTheme.TextFaint, GameFont.Tiny, TextAnchor.MiddleCenter);
-                TooltipHandler.TipRegion(ctrl, "EA_Devices_ReadOnlyTip".Translate());
+                string why, tip;
+                if (!d.HasSwitch) { why = "EA_Devices_ReadOnly".Translate(); tip = "EA_Devices_ReadOnlyTip".Translate(); }
+                else if (d.Placement == DevicePlacement.Outdoors) { why = "EA_Devices_Outdoors".Translate(); tip = "EA_Devices_OutdoorsTip".Translate(); }
+                else { why = "EA_Devices_NoBreaker".Translate(); tip = "EA_Devices_NoBreakerTip".Translate(); }
+                ConsoleTheme.Label(ctrl, why, ConsoleTheme.TextFaint, GameFont.Tiny, TextAnchor.MiddleCenter);
+                TooltipHandler.TipRegion(ctrl, tip);
             }
             else
             {

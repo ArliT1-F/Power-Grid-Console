@@ -41,9 +41,8 @@ namespace EnergeticsApplied
             list.GapLine();
             list.Label("EA_Settings_DisplayHeader".Translate());
             list.CheckboxLabeled("EA_Settings_ShowNonControllable".Translate(), ref s.ShowNonControllableDevices);
-            bool grouped = s.DefaultGrouping == DeviceGrouping.Category;
-            list.CheckboxLabeled("EA_Settings_GroupByCategory".Translate(), ref grouped);
-            s.DefaultGrouping = grouped ? DeviceGrouping.Category : DeviceGrouping.None;
+            if (list.ButtonTextLabeled("EA_Settings_Grouping".Translate(), ("EA_Group_" + s.DefaultGrouping).Translate()))
+                s.DefaultGrouping = (DeviceGrouping)(((int)s.DefaultGrouping + 1) % 3);
 
             list.GapLine();
             list.Label("EA_Settings_PerformanceHeader".Translate());

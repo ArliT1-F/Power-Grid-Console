@@ -218,7 +218,7 @@ internal static class Program
         snap.Devices.Add(D(4, "Mystery machine", DeviceCategory.Other, 50, false));
         snap.Devices.Add(D(5, "Fabrication bench", DeviceCategory.Production, 250, true));
 
-        var m = new DeviceListModel { Grouped = false };
+        var m = new DeviceListModel { GroupBy = DeviceGrouping.None };
         m.Update(snap);
         Check(m.Visible.Count == 5 && m.Visible[0].Label == "Electric smelter", "alphabetical sort");
         m.Sort = DeviceSort.ConsumptionDesc; m.Update(snap);
@@ -231,7 +231,7 @@ internal static class Program
         Check(m.Visible.Count == 4 && !m.Visible.Exists(d => d.ThingId == 4), "controllable filter");
         m.ControllableOnly = false; m.CategoryFilter = DeviceCategory.Production; m.Update(snap);
         Check(m.Visible.Count == 2, "category filter");
-        m.CategoryFilter = null; m.Grouped = true; m.Sort = DeviceSort.Name; m.Update(snap);
+        m.CategoryFilter = null; m.GroupBy = DeviceGrouping.Category; m.Sort = DeviceSort.Name; m.Update(snap);
         int headers = 0; foreach (var r in m.Rows) if (r.IsHeader) headers++;
         Check(headers == 4 && m.Rows[0].IsHeader && m.Rows[0].Category == DeviceCategory.Production && m.Rows[0].HeaderCount == 2, "grouping");
         Check(Math.Abs(m.Rows[0].HeaderWatts - 950f) < 0.01f, "group watts");
@@ -243,5 +243,32 @@ internal static class Program
         Check(m.Selected.Count == 1 && m.Selected.Contains(1), "selection pruned when device leaves network");
         int before = m.Rows.Count; m.Update(snap2);
         Check(m.Rows.Count == before, "no rebuild without change");
+
+        // Rooms: an unmonitored room hides readings, sorts last by draw, and its header shows no total.
+        var rs = new PowerNetworkSnapshot { Version = 5 };
+        PowerDeviceRecord Rm(int id, string label, float w, int room, string roomLabel, bool monitored, bool outdoors = false)
+        {
+            var d = D(id, label, DeviceCategory.Production, w, true);
+            d.RoomId = room; d.RoomLabel = roomLabel; d.Monitored = monitored;
+            d.Placement = outdoors ? DevicePlacement.Outdoors : DevicePlacement.Room;
+            return d;
+        }
+        rs.Devices.Add(Rm(11, "Smelter", 700, 3, "Workshop", false));
+        rs.Devices.Add(Rm(12, "Stove", 350, 4, "Kitchen", true));
+        rs.Devices.Add(Rm(13, "Lamp", 75, 4, "Kitchen", true));
+        rs.Devices.Add(Rm(14, "Sun lamp", 2900, 0, "Outdoors", true, outdoors: true));
+        var rm = new DeviceListModel { GroupBy = DeviceGrouping.None, Sort = DeviceSort.ConsumptionDesc };
+        rm.Update(rs);
+        Check(rm.Visible[rm.Visible.Count - 1].ThingId == 11, "unmonitored device sorts last by draw despite 700 W");
+        Check(rm.Rows.Find(r => r.Device != null && r.Device.ThingId == 11).WattsText == "—", "unmonitored draw hidden");
+        rm.ActiveOnly = true; rm.Update(rs);
+        Check(!rm.Visible.Exists(d => d.ThingId == 11), "active filter excludes unmonitored");
+        rm.ActiveOnly = false; rm.GroupBy = DeviceGrouping.Room; rm.Sort = DeviceSort.Name; rm.Update(rs);
+        Check(rm.Rows[0].IsHeader && rm.Rows[0].HeaderLabel == "Kitchen" && Math.Abs(rm.Rows[0].HeaderWatts - 425f) < 0.01f, "room grouping with total");
+        var ws = rm.Rows.Find(r => r.IsHeader && r.HeaderLabel == "Workshop");
+        Check(ws != null && !ws.HeaderMonitored, "unmonitored room header has no total");
+        Check(rm.Rows[rm.Rows.Count - 2].IsHeader && rm.Rows[rm.Rows.Count - 2].HeaderLabel == "Outdoors", "outdoors grouped last");
+        rm.Search = "kitch"; rm.Update(rs);
+        Check(rm.Visible.Count == 2, "search matches room label");
     }
 }

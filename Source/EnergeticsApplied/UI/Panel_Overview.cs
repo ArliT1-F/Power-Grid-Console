@@ -41,7 +41,7 @@ namespace EnergeticsApplied
 
             y += tileH + gap;
             ConsoleTheme.Tile(Cell(r, 0, y, tileW, tileH, gap), "EA_Overview_Devices".Translate(), s.DeviceCount.ToString(),
-                "EA_Overview_DevicesSub".Translate(s.UnpoweredWantingCount.Named("COUNT")), ConsoleTheme.Info);
+                "EA_Overview_DevicesSub".Translate(s.UnmonitoredCount.Named("COUNT")), ConsoleTheme.Info);
             ConsoleTheme.Tile(Cell(r, 1, y, tileW, tileH, gap), "EA_Overview_Controllable".Translate(), s.ControllableCount.ToString(),
                 "EA_Overview_ControllableSub".Translate(), ConsoleTheme.Info);
             ConsoleTheme.Tile(Cell(r, 2, y, tileW, tileH, gap), "EA_Overview_ReadOnly".Translate(), s.NonControllableCount.ToString(),

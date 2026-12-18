@@ -15,7 +15,10 @@ namespace EnergeticsApplied
         PowerNet ControlNet { get; }
         /// <summary>True when the source can switch things right now (wired in, powered, valid placement).</summary>
         bool ControlsOnline { get; }
-        /// <summary>Extra scope rule beyond network membership (a breaker: same room).</summary>
-        bool InScope(Building target);
+        /// <summary>
+        /// Extra scope rule beyond network membership. The console needs the target's room to have a
+        /// breaker and refuses anything outdoors; a breaker accepts only its own room. Returns Ok or why not.
+        /// </summary>
+        ControlCheck CheckScope(Building target);
     }
 }

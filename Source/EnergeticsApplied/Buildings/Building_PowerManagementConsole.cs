@@ -22,7 +22,13 @@ namespace EnergeticsApplied
         public Building SourceBuilding => this;
         public PowerNet ControlNet => PowerTrader?.PowerNet;
         public bool ControlsOnline => Spawned && PowerTrader != null && PowerTrader.PowerNet != null && PowerTrader.PowerOn && !this.IsBrokenDown();
-        public bool InScope(Building target) => true;
+        public ControlCheck CheckScope(Building target)
+        {
+            PowerConsoleMapComponent rooms = Map?.GetComponent<PowerConsoleMapComponent>();
+            Room room = rooms?.EnclosedRoomOf(target);
+            if (room == null) return ControlCheck.Outdoors;
+            return rooms.BreakerFor(room, ControlNet) != null ? ControlCheck.Ok : ControlCheck.NoBreaker;
+        }
 
         public override IEnumerable<Gizmo> GetGizmos()
         {

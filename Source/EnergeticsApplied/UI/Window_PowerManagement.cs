@@ -7,8 +7,9 @@ namespace EnergeticsApplied
     {
         Overview = 0,
         Devices = 1,
-        Batteries = 2,
-        Alerts = 3
+        Rooms = 2,
+        Batteries = 3,
+        Alerts = 4
     }
 
     /// <summary>
@@ -25,6 +26,7 @@ namespace EnergeticsApplied
         private ConsoleTab tab = ConsoleTab.Overview;
         private readonly Panel_Overview overview = new Panel_Overview();
         private readonly Panel_Devices devices = new Panel_Devices();
+        private readonly Panel_Rooms rooms = new Panel_Rooms();
         private readonly Panel_Batteries batteries = new Panel_Batteries();
         private readonly Panel_Alerts alerts = new Panel_Alerts();
 
@@ -93,6 +95,7 @@ namespace EnergeticsApplied
             {
                 case ConsoleTab.Overview: overview.Draw(body, Console, snap, this); break;
                 case ConsoleTab.Devices: devices.Draw(body, Console, snap); break;
+                case ConsoleTab.Rooms: rooms.Draw(body, Console, snap); break;
                 case ConsoleTab.Batteries: batteries.Draw(body, snap); break;
                 case ConsoleTab.Alerts: alerts.Draw(body, monitor, snap); break;
             }
@@ -133,8 +136,8 @@ namespace EnergeticsApplied
 
         private void DrawTabs(Rect r, CompPowerNetworkMonitor monitor)
         {
-            float w = 150f;
-            for (int i = 0; i < 4; i++)
+            float w = 140f;
+            for (int i = 0; i < 5; i++)
             {
                 var t = (ConsoleTab)i;
                 var b = new Rect(r.x + i * (w + 6f), r.y + 6f, w, r.height - 6f);

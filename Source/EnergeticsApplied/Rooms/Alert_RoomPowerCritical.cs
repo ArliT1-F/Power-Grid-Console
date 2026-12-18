@@ -48,7 +48,7 @@ namespace EnergeticsApplied
             foreach (Thing t in culprits)
             {
                 var beacon = (Building_StatusBeacon)t;
-                RoomPowerReport r = beacon.PairedBreaker?.Report;
+                RoomPowerReport r = beacon.Report;
                 if (r == null) continue;
                 sb.AppendLine().Append("  - ").Append("EA_RoomAlert_Line".Translate(
                     PowerFormatting.Watts(r.RoomWatts).Named("WATTS"), PowerFormatting.Percent(r.Share).Named("SHARE"), r.StarvedCount.Named("STARVED")));

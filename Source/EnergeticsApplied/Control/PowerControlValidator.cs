@@ -11,6 +11,8 @@ namespace EnergeticsApplied
         IsConsole,
         NotOnNetwork,
         NotInRoom,
+        Outdoors,
+        NoBreaker,
         NoSwitch,
         NotPlayerOwned
     }
@@ -31,7 +33,8 @@ namespace EnergeticsApplied
             if (target == null || target.Destroyed || !target.Spawned || target.Map != self.Map) return ControlCheck.TargetMissing;
             if (target == self) return ControlCheck.IsConsole;
             if (!IsOnNetwork(target, net)) return ControlCheck.NotOnNetwork;
-            if (!source.InScope(target)) return ControlCheck.NotInRoom;
+            ControlCheck scope = source.CheckScope(target);
+            if (scope != ControlCheck.Ok) return scope;
             if (target.GetComp<CompFlickable>() == null) return ControlCheck.NoSwitch;
             if (target.Faction != Faction.OfPlayer) return ControlCheck.NotPlayerOwned;
             return ControlCheck.Ok;

@@ -28,19 +28,25 @@ namespace EnergeticsApplied
         public Building SourceBuilding => this;
         public PowerNet ControlNet => PowerComp?.PowerNet;
         public bool ControlsOnline => Spawned && ControlNet != null && EnclosedRoom != null;
-        public bool InScope(Building target) => target.Spawned && target.Position.GetRoom(target.Map) == EnclosedRoom;
+        public ControlCheck CheckScope(Building target)
+        {
+            Room room = EnclosedRoom;
+            return room != null && target.Spawned && target.Position.GetRoom(target.Map) == room ? ControlCheck.Ok : ControlCheck.NotInRoom;
+        }
 
-        /// <summary>The room the breaker stands in, or null when that is outdoors or not a proper room.</summary>
+        /// <summary>The enclosed room the breaker stands in (walled; roof optional), or null outdoors.</summary>
         public Room EnclosedRoom
         {
             get
             {
                 if (!Spawned) return null;
                 Room room = Position.GetRoom(Map);
-                if (room == null || !room.ProperRoom || room.PsychologicallyOutdoors) return null;
-                return room;
+                return PowerConsoleMapComponent.IsEnclosed(room) ? room : null;
             }
         }
+
+        /// <summary>A powered status beacon on this breaker's network is in the room, so draw readings exist.</summary>
+        public bool Monitored => report.Monitored;
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
@@ -94,7 +100,7 @@ namespace EnergeticsApplied
         {
             var targets = new List<Building>();
             foreach (PowerDeviceRecord d in report.Devices)
-                if (d.Controllable && d.Switch == DeviceSwitchState.On) targets.Add(d.Building);
+                if (d.HasSwitch && d.Switch == DeviceSwitchState.On) targets.Add(d.Building);
             var switched = new List<Building>();
             BulkOperationResult r = PowerBulkController.Apply(this, targets, false, switched);
             foreach (Building b in switched) if (!cutByBreaker.Contains(b)) cutByBreaker.Add(b);
@@ -109,7 +115,7 @@ namespace EnergeticsApplied
             {
                 targets = new List<Building>();
                 foreach (PowerDeviceRecord d in report.Devices)
-                    if (d.Controllable && d.Switch == DeviceSwitchState.Off) targets.Add(d.Building);
+                    if (d.HasSwitch && d.Switch == DeviceSwitchState.Off) targets.Add(d.Building);
             }
             BulkOperationResult r = PowerBulkController.Apply(this, targets, true);
             cutByBreaker.Clear();
@@ -142,7 +148,7 @@ namespace EnergeticsApplied
         {
             PowerDeviceRecord best = null;
             foreach (PowerDeviceRecord d in report.Devices)
-                if (d.Controllable && d.Switch == DeviceSwitchState.On && (best == null || d.CurrentWatts > best.CurrentWatts)) best = d;
+                if (d.HasSwitch && d.Switch == DeviceSwitchState.On && (best == null || d.CurrentWatts > best.CurrentWatts)) best = d;
             return best != null && best.CurrentWatts > 0.5f ? best : null;
         }
 
@@ -163,14 +169,15 @@ namespace EnergeticsApplied
             int on = 0, off = 0;
             foreach (PowerDeviceRecord d in report.Devices)
             {
-                if (!d.Controllable) continue;
+                if (!d.HasSwitch) continue;
                 if (d.Switch == DeviceSwitchState.On) on++; else if (d.Switch == DeviceSwitchState.Off) off++;
             }
 
             var cut = new Command_Action
             {
                 defaultLabel = "EA_Breaker_CutRoom".Translate(),
-                defaultDesc = "EA_Breaker_CutRoom_Desc".Translate(on.Named("COUNT"), PowerFormatting.Watts(report.RoomWatts).Named("WATTS")),
+                defaultDesc = "EA_Breaker_CutRoom_Desc".Translate(on.Named("COUNT"),
+                    (Monitored ? PowerFormatting.Watts(report.RoomWatts) : "EA_NoReading".Translate().ToString()).Named("WATTS")),
                 icon = EnergeticsTextures.BreakerCutIcon,
                 action = CutRoom
             };
@@ -189,17 +196,18 @@ namespace EnergeticsApplied
             else if (!HasCut && off == 0) restore.Disable("EA_Breaker_NothingOff".Translate());
             yield return restore;
 
-            PowerDeviceRecord biggest = BiggestConsumer();
+            PowerDeviceRecord biggest = Monitored ? BiggestConsumer() : null;
             var shed = new Command_Action
             {
                 defaultLabel = "EA_Breaker_CutBiggest".Translate(),
-                defaultDesc = biggest != null
+                defaultDesc = !Monitored ? "EA_Breaker_NeedsBeacon".Translate() : biggest != null
                     ? "EA_Breaker_CutBiggest_Desc".Translate(biggest.Label.Named("DEVICE"), PowerFormatting.Watts(biggest.CurrentWatts).Named("WATTS"))
                     : "EA_Breaker_CutBiggest_None".Translate(),
                 icon = EnergeticsTextures.BreakerBiggestIcon,
                 action = () => { if (biggest != null) SwitchDevice(biggest.Building, false); }
             };
             if (offline != null) shed.Disable(offline);
+            else if (!Monitored) shed.Disable("EA_Breaker_NeedsBeacon".Translate());
             else if (biggest == null) shed.Disable("EA_Breaker_CutBiggest_None".Translate());
             yield return shed;
 
@@ -218,14 +226,16 @@ namespace EnergeticsApplied
         private void ShowDeviceMenu()
         {
             var devices = new List<PowerDeviceRecord>(report.Devices);
-            devices.Sort((a, b) => b.CurrentWatts.CompareTo(a.CurrentWatts));
+            // Without a beacon the breaker cannot measure draw: list by name only.
+            if (Monitored) devices.Sort((a, b) => b.CurrentWatts.CompareTo(a.CurrentWatts));
+            else devices.Sort((a, b) => string.Compare(a.Label, b.Label, System.StringComparison.OrdinalIgnoreCase));
             var options = new List<FloatMenuOption>();
             foreach (PowerDeviceRecord d in devices)
             {
                 PowerDeviceRecord rec = d;
                 string state = d.Switch == DeviceSwitchState.On ? "EA_Switch_On".Translate() : d.Switch == DeviceSwitchState.Off ? "EA_Switch_Off".Translate() : "EA_Switch_None".Translate();
-                string label = d.Label + "  ·  " + PowerFormatting.Watts(d.CurrentWatts) + "  ·  " + state;
-                if (!d.Controllable) { options.Add(new FloatMenuOption(label + "  (" + "EA_Devices_ReadOnly".Translate() + ")", null)); continue; }
+                string label = d.Label + "  ·  " + (Monitored ? PowerFormatting.Watts(d.CurrentWatts) : "EA_NoReading".Translate().ToString()) + "  ·  " + state;
+                if (!d.HasSwitch) { options.Add(new FloatMenuOption(label + "  (" + "EA_Devices_ReadOnly".Translate() + ")", null)); continue; }
                 bool turnOn = d.Switch != DeviceSwitchState.On;
                 string verb = turnOn ? "EA_Devices_TurnOn".Translate() : "EA_Devices_TurnOff".Translate();
                 options.Add(new FloatMenuOption(label + "  →  " + verb, () => SwitchDevice(rec.Building, turnOn)));
@@ -233,7 +243,7 @@ namespace EnergeticsApplied
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
-        private void RefreshIfStale()
+        public void RefreshIfStale()
         {
             if (Find.TickManager != null && (report.Tick < 0 || Find.TickManager.TicksGame - report.Tick > 30)) RefreshNow();
         }
@@ -255,9 +265,16 @@ namespace EnergeticsApplied
             if (sb.Length > 0) sb.AppendLine();
             if (offline != null) { sb.Append(offline); return sb.ToString(); }
             if (report.Tick < 0) return sb.ToString().TrimEnd();
-            sb.Append("EA_Breaker_Inspect".Translate(report.Devices.Count.Named("COUNT"), PowerFormatting.Watts(report.RoomWatts).Named("WATTS"),
-                PowerFormatting.Percent(report.Share).Named("SHARE")));
-            sb.AppendLine().Append("EA_Breaker_Status".Translate(("EA_RoomStatus_" + report.Status).Translate().Named("STATUS")));
+            if (Monitored)
+            {
+                sb.Append("EA_Breaker_Inspect".Translate(report.Devices.Count.Named("COUNT"), PowerFormatting.Watts(report.RoomWatts).Named("WATTS"),
+                    PowerFormatting.Percent(report.Share).Named("SHARE")));
+                sb.AppendLine().Append("EA_Breaker_Status".Translate(("EA_RoomStatus_" + report.Status).Translate().Named("STATUS")));
+            }
+            else
+            {
+                sb.Append("EA_Breaker_InspectUnmonitored".Translate(report.Devices.Count.Named("COUNT")));
+            }
             if (HasCut) sb.AppendLine().Append("EA_Breaker_HoldingCut".Translate(cutByBreaker.Count.Named("COUNT")));
             return sb.ToString();
         }

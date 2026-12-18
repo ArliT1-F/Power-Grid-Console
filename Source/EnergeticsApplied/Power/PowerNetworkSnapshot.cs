@@ -25,6 +25,8 @@ namespace EnergeticsApplied
         public List<PowerGeneratorRecord> Generators = new List<PowerGeneratorRecord>();
         public List<PowerBatteryRecord> Batteries = new List<PowerBatteryRecord>();
         public PowerNetworkStatistics Stats = new PowerNetworkStatistics();
+        /// <summary>Rooms with devices on this network, plus an outdoors entry, for the Rooms tab.</summary>
+        public List<PowerRoomSummary> Rooms = new List<PowerRoomSummary>();
 
         public bool IsConnected => Status != ConsoleStatus.Disconnected;
         public bool ControlsAvailable => Status == ConsoleStatus.Online;

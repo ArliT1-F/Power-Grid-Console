@@ -27,36 +27,51 @@ def breaker_details(tripped):
         rr(c, 11, h - 18, 14, 6, 1); src(c, 0xC9A23F); c.fill()
     return d
 
-def beacon_img(lens, glow):
-    """Top-down signal lamp: steel base plate, collar, coloured dome lens with a soft halo."""
-    W = H = 64 + 8
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W * SS, H * SS)
+def beacon_img(lens, glow, rot='north', size=64):
+    """Wall-mounted beacon in vanilla's wall-lamp layout: a 64 px sprite drawn over the wall cell,
+    with the fixture on the room-facing edge (north: bottom, east: left, south: top, west: right).
+    Drawn for 'north' and rotated, so the lens always projects into the room."""
+    S = size
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS, S * SS)
     c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS, SS)
-    cx, cy = W / 2, H / 2 - 2
-    if glow:
-        g = cairo.RadialGradient(cx, cy, 6, cx, cy, 30)
-        r, gg, b = ((lens >> 16) & 255) / 255, ((lens >> 8) & 255) / 255, (lens & 255) / 255
-        g.add_color_stop_rgba(0, r, gg, b, 0.45); g.add_color_stop_rgba(1, r, gg, b, 0.0)
-        c.set_source(g); c.arc(cx, cy, 30, 0, 2 * math.pi); c.fill()
-    # base plate (square with depth edge) and bolts
-    rr(c, cx - 15, cy - 13, 30, 30, 5); vgrad(c, cy - 13, cy + 17, 0x8E8E8E, 0x6A6A6A); c.fill_preserve(); c.set_line_width(2.2); src(c, OUTLINE); c.stroke()
-    for (bx, by) in [(-10, -8), (10, -8), (-10, 12), (10, 12)]:
-        c.arc(cx + bx, cy + by, 1.6, 0, 2 * math.pi); src(c, STEEL_DD); c.fill()
-    # collar
-    c.arc(cx, cy, 11, 0, 2 * math.pi); src(c, 0x4A4A4A); c.fill_preserve(); c.set_line_width(1.6); src(c, OUTLINE); c.stroke()
-    # lens
-    gr = cairo.RadialGradient(cx - 3, cy - 3, 1, cx, cy, 9)
+    angle = {'north': 0, 'east': 90, 'south': 180, 'west': -90}[rot]
+    c.translate(S / 2, S / 2); c.rotate(math.radians(angle)); c.translate(-S / 2, -S / 2)
     r, gg, b = ((lens >> 16) & 255) / 255, ((lens >> 8) & 255) / 255, (lens & 255) / 255
-    gr.add_color_stop_rgba(0, min(1, r + 0.35), min(1, gg + 0.35), min(1, b + 0.35), 1); gr.add_color_stop_rgba(1, r * 0.75, gg * 0.75, b * 0.75, 1)
-    c.set_source(gr); c.arc(cx, cy, 8.5, 0, 2 * math.pi); c.fill()
-    # cage bars
-    c.set_line_width(1.2); src(c, 0x2A2A2A, 0.9)
+    cx, base = S / 2, S - 12         # bottom edge of the backplate = face of the wall
+    if glow:
+        g = cairo.RadialGradient(cx, base, 2, cx, base, S * 0.45)
+        g.add_color_stop_rgba(0, r, gg, b, 0.55); g.add_color_stop_rgba(1, r, gg, b, 0.0)
+        c.set_source(g); c.new_path(); c.arc(cx, base, S * 0.45, 0, math.pi); c.close_path(); c.fill()
+    # steel backplate fixed to the wall
+    rr(c, cx - 15, base - 10, 30, 10, 3); vgrad(c, base - 10, base, 0x9A9A9A, 0x6E6E6E); c.fill_preserve(); c.set_line_width(2); src(c, OUTLINE); c.stroke()
+    for bx in (-11, 11):
+        c.arc(cx + bx, base - 5, 1.3, 0, 2 * math.pi); src(c, STEEL_DD); c.fill()
+    # half-dome lens projecting out from the wall into the room, with a guard bar
+    gr = cairo.RadialGradient(cx - 2, base + 3, 1, cx, base, 10)
+    gr.add_color_stop_rgba(0, min(1, r + 0.35), min(1, gg + 0.35), min(1, b + 0.35), 1); gr.add_color_stop_rgba(1, r * 0.72, gg * 0.72, b * 0.72, 1)
+    c.new_path(); c.arc(cx, base, 8, 0, math.pi); c.close_path()
+    c.set_source(gr); c.fill_preserve(); c.set_line_width(1.8); src(c, OUTLINE); c.stroke()
+    c.set_line_width(1.2); src(c, 0x2A2A2A, 0.9); c.move_to(cx, base); c.line_to(cx, base + 7.5); c.stroke()
+    c.arc(cx - 3, base + 3.5, 1.6, 0, 2 * math.pi); src(c, 0xFFFFFF, 0.7 if glow else 0.3); c.fill()
+    return finish(surf, S, S, 31)
+
+def beacon_menu_icon(lens):
+    """Bigger, front-on view for the architect menu and minified item."""
+    S = 64
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS, S * SS)
+    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS, SS)
+    rr(c, 14, 10, 36, 44, 6); vgrad(c, 10, 54, 0x9A9A9A, 0x6E6E6E); c.fill_preserve(); c.set_line_width(2.5); src(c, OUTLINE); c.stroke()
+    r, gg, b = ((lens >> 16) & 255) / 255, ((lens >> 8) & 255) / 255, (lens & 255) / 255
+    gr = cairo.RadialGradient(29, 27, 1, 32, 31, 13)
+    gr.add_color_stop_rgba(0, min(1, r + 0.35), min(1, gg + 0.35), min(1, b + 0.35), 1); gr.add_color_stop_rgba(1, r * 0.72, gg * 0.72, b * 0.72, 1)
+    c.arc(32, 31, 12, 0, 2 * math.pi); c.set_source(gr); c.fill_preserve(); c.set_line_width(2); src(c, OUTLINE); c.stroke()
+    c.set_line_width(1.5); src(c, 0x2A2A2A, 0.9)
     for a in range(4):
         ang = math.radians(45 + a * 90)
-        c.move_to(cx + math.cos(ang) * 3, cy + math.sin(ang) * 3); c.line_to(cx + math.cos(ang) * 9, cy + math.sin(ang) * 9); c.stroke()
-    c.arc(cx, cy, 8.5, 0, 2 * math.pi); c.set_line_width(1.6); src(c, OUTLINE); c.stroke()
-    c.arc(cx - 3, cy - 3.5, 2, 0, 2 * math.pi); src(c, 0xFFFFFF, 0.7 if glow else 0.35); c.fill()
-    return finish(surf, W, H, 31)
+        c.move_to(32 + math.cos(ang) * 4, 31 + math.sin(ang) * 4); c.line_to(32 + math.cos(ang) * 12, 31 + math.sin(ang) * 12); c.stroke()
+    for (bx, by) in [(18, 14), (46, 14), (18, 50), (46, 50)]:
+        c.arc(bx, by, 1.5, 0, 2 * math.pi); src(c, STEEL_DD); c.fill()
+    return finish(surf, S, S, 32)
 
 def icon(draw):
     S = 128
@@ -107,12 +122,14 @@ def build():
     TEX.mkdir(parents=True, exist_ok=True); UI.mkdir(parents=True, exist_ok=True)
     piece(1, 1, 0, steel_body, breaker_details(False), 21, radius=8).save(TEX / 'CircuitBreaker.png')
     piece(1, 1, 0, steel_body, breaker_details(True), 22, radius=8).save(TEX / 'CircuitBreaker_Tripped.png')
-    beacon_img(PALE, True).save(TEX / 'StatusBeacon.png')
-    beacon_img(0x6A6A66, False).save(TEX / 'StatusBeacon_Off.png')
-    beacon_img(PALE, True).save(TEX / 'StatusBeacon_Unknown.png')
-    beacon_img(GREEN, True).save(TEX / 'StatusBeacon_Normal.png')
-    beacon_img(AMBER, True).save(TEX / 'StatusBeacon_Warning.png')
-    beacon_img(RED, True).save(TEX / 'StatusBeacon_Critical.png')
+    states = {'': (PALE, True), '_Off': (0x6A6A66, False), '_Unknown': (PALE, True),
+              '_Normal': (GREEN, True), '_Warning': (AMBER, True), '_Critical': (RED, True)}
+    for suffix, (lens, glow) in states.items():
+        for rot in ('north', 'east', 'south', 'west'):
+            beacon_img(lens, glow, rot).save(TEX / f'StatusBeacon{suffix}_{rot}.png')
+    for old in TEX.glob('StatusBeacon*.png'):
+        if not any(old.name.endswith(f'_{r}.png') for r in ('north', 'east', 'south', 'west')): old.unlink()
+    beacon_menu_icon(GREEN).save(TEX / 'StatusBeacon_MenuIcon.png')
     icon(icon_cut).save(UI / 'BreakerCut.png')
     icon(icon_restore).save(UI / 'BreakerRestore.png')
     icon(icon_biggest).save(UI / 'BreakerBiggest.png')

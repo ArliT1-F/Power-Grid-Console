@@ -7,27 +7,31 @@ using Verse;
 namespace EnergeticsApplied
 {
     /// <summary>
-    /// A small lamp that pairs with the circuit breaker in its room and shows that room's power
-    /// status: green (fine), amber (the grid is struggling and this room is a big consumer), red
-    /// (critical and this room is a big consumer or its devices are starved). Selecting it offers the
-    /// breaker's commands, so the player can act from where they noticed the problem.
+    /// A wall-mounted, always-on room monitor (1 W, no switch). While powered it measures the room it
+    /// faces and reports to any power management console on the same network: without one, the
+    /// console cannot see per-device draw in that room. Its lamp shows the room's status: green
+    /// (fine), amber (the grid is struggling and this room is a major consumer), red (critical and
+    /// this room is a major consumer or losing power). Selecting it offers the controls of the
+    /// circuit breaker in the same room, if there is one.
     /// </summary>
     public class Building_StatusBeacon : Building
     {
-        private static readonly Dictionary<RoomPowerStatus, Graphic> Graphics = new Dictionary<RoomPowerStatus, Graphic>();
-        private static Graphic offGraphic;
+        private static readonly Dictionary<string, Graphic> Graphics = new Dictionary<string, Graphic>();
 
         private RoomPowerStatus shown = RoomPowerStatus.Unknown;
-        private bool shownPowered;
+        private bool shownLit;
         private CompPowerTrader power;
         private CompGlower glower;
 
         public RoomPowerStatus Status { get; private set; } = RoomPowerStatus.Unknown;
+        public RoomPowerReport Report { get; private set; }
         public Building_CircuitBreaker PairedBreaker { get; private set; }
 
         private CompPowerTrader Power => power ?? (power = GetComp<CompPowerTrader>());
         private CompGlower Glower => glower ?? (glower = GetComp<CompGlower>());
-        public bool IsLit => Power == null || Power.PowerOn;
+        public PowerNet PowerNet => Power?.PowerNet;
+        /// <summary>Connected and receiving power: the only state in which it can monitor.</summary>
+        public bool IsLit => Spawned && Power != null && Power.PowerNet != null && Power.PowerOn;
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
@@ -46,32 +50,35 @@ namespace EnergeticsApplied
             }
         }
 
-        /// <summary>Called by the map component after breakers are evaluated.</summary>
-        public void UpdateStatus(Building_CircuitBreaker breaker)
+        /// <summary>Called by the map component after rooms are evaluated.</summary>
+        public void UpdateStatus(RoomPowerReport report, Building_CircuitBreaker breaker)
         {
+            Report = report;
             PairedBreaker = breaker;
-            Status = breaker == null ? RoomPowerStatus.Unknown : breaker.Report.Status;
             bool lit = IsLit;
-            if (Status == shown && lit == shownPowered) return;
+            Status = lit && report != null && report.Monitored ? report.Status : RoomPowerStatus.Unknown;
+            if (Status == shown && lit == shownLit) return;
             shown = Status;
-            shownPowered = lit;
+            shownLit = lit;
             if (Glower != null && Spawned) Glower.GlowColor = GlowFor(Status);
             if (Spawned) DirtyMapMesh(Map);
         }
 
+        /// <summary>Texture follows status; built from a copy of the def's graphic data so the wall offsets apply.</summary>
         public override Graphic Graphic
         {
             get
             {
                 if (!Spawned) return base.Graphic;
-                string path = def.graphicData.texPath;
-                Vector2 size = def.graphicData.drawSize;
-                if (!IsLit) return offGraphic ?? (offGraphic = GraphicDatabase.Get<Graphic_Single>(path + "_Off", ShaderDatabase.Cutout, size, Color.white));
+                string suffix = IsLit ? "_" + Status : "_Off";
                 Graphic g;
-                if (!Graphics.TryGetValue(Status, out g))
+                if (!Graphics.TryGetValue(suffix, out g))
                 {
-                    g = GraphicDatabase.Get<Graphic_Single>(path + "_" + Status, ShaderDatabase.Cutout, size, Color.white);
-                    Graphics[Status] = g;
+                    var data = new GraphicData();
+                    data.CopyFrom(def.graphicData);
+                    data.texPath = def.graphicData.texPath + suffix;
+                    g = data.Graphic;
+                    Graphics[suffix] = g;
                 }
                 return g;
             }
@@ -90,15 +97,14 @@ namespace EnergeticsApplied
             string baseText = base.GetInspectString();
             if (!baseText.NullOrEmpty()) sb.Append(baseText);
             if (sb.Length > 0) sb.AppendLine();
-            if (PairedBreaker == null) sb.Append("EA_Beacon_NoBreaker".Translate());
-            else
-            {
-                RoomPowerReport r = PairedBreaker.Report;
-                sb.Append("EA_Breaker_Status".Translate(("EA_RoomStatus_" + Status).Translate().Named("STATUS")));
-                if (r.Tick >= 0 && r.Enclosed && r.Connected)
-                    sb.AppendLine().Append("EA_Breaker_Inspect".Translate(r.Devices.Count.Named("COUNT"), PowerFormatting.Watts(r.RoomWatts).Named("WATTS"),
-                        PowerFormatting.Percent(r.Share).Named("SHARE")));
-            }
+            Room room = Map?.GetComponent<PowerConsoleMapComponent>()?.EnclosedRoomOf(this);
+            if (room == null) { sb.Append("EA_Beacon_NotInRoom".Translate()); return sb.ToString(); }
+            if (!IsLit) { sb.Append("EA_Beacon_NoPower".Translate()); return sb.ToString(); }
+            sb.Append("EA_Breaker_Status".Translate(("EA_RoomStatus_" + Status).Translate().Named("STATUS")));
+            if (Report != null && Report.Monitored)
+                sb.AppendLine().Append("EA_Breaker_Inspect".Translate(Report.Devices.Count.Named("COUNT"), PowerFormatting.Watts(Report.RoomWatts).Named("WATTS"),
+                    PowerFormatting.Percent(Report.Share).Named("SHARE")));
+            sb.AppendLine().Append(PairedBreaker != null ? "EA_Beacon_Paired".Translate() : "EA_Beacon_NoBreaker".Translate());
             return sb.ToString();
         }
     }

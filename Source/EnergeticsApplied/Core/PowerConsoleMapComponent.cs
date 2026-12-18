@@ -65,85 +65,183 @@ namespace EnergeticsApplied
             }
         }
 
-        // ---------------- rooms: breakers and beacons ----------------
+        // ---------------- rooms: beacons monitor, breakers control ----------------
 
-        /// <summary>Re-evaluates one breaker now (after a player action) and the beacons that follow it.</summary>
+        /// <summary>
+        /// A room counts when it is enclosed by walls and doors (it may be unroofed, so a walled
+        /// compound counts). Anything else is "outdoors".
+        /// </summary>
+        public static bool IsEnclosed(Room room) => room != null && room.ProperRoom && !room.IsDoorway;
+
+        /// <summary>The enclosed room a thing stands in, or null when it is outdoors.</summary>
+        public Room EnclosedRoomOf(Thing thing)
+        {
+            if (thing == null || !thing.Spawned || thing.Map != map) return null;
+            Room room = thing.Position.GetRoom(map);
+            return IsEnclosed(room) ? room : null;
+        }
+
+        private sealed class RoomLinks
+        {
+            public readonly List<Building_StatusBeacon> Beacons = new List<Building_StatusBeacon>();
+            public readonly List<Building_CircuitBreaker> Breakers = new List<Building_CircuitBreaker>();
+        }
+
+        private readonly Dictionary<Room, RoomLinks> links = new Dictionary<Room, RoomLinks>();
+        private readonly Dictionary<(Room, PowerNet), RoomPowerReport> reports = new Dictionary<(Room, PowerNet), RoomPowerReport>();
+        private int linksTick = -1;
+
+        /// <summary>Rebuilds which beacons and breakers stand in which rooms (at most once per tick).</summary>
+        private void EnsureLinks()
+        {
+            int tick = Find.TickManager.TicksGame;
+            if (linksTick == tick) return;
+            linksTick = tick;
+            links.Clear();
+            breakers.RemoveAll(b => b == null || b.Destroyed || !b.Spawned || b.Map != map);
+            beacons.RemoveAll(b => b == null || b.Destroyed || !b.Spawned || b.Map != map);
+            for (int i = 0; i < beacons.Count; i++)
+            {
+                Room room = EnclosedRoomOf(beacons[i]);
+                if (room != null) LinksFor(room).Beacons.Add(beacons[i]);
+            }
+            for (int i = 0; i < breakers.Count; i++)
+            {
+                Room room = EnclosedRoomOf(breakers[i]);
+                if (room != null) LinksFor(room).Breakers.Add(breakers[i]);
+            }
+        }
+
+        private RoomLinks LinksFor(Room room)
+        {
+            RoomLinks l;
+            if (!links.TryGetValue(room, out l)) { l = new RoomLinks(); links[room] = l; }
+            return l;
+        }
+
+        /// <summary>A powered beacon on <paramref name="net"/> mounted in the room, or null.</summary>
+        public Building_StatusBeacon MonitorFor(Room room, PowerNet net)
+        {
+            if (room == null || net == null) return null;
+            EnsureLinks();
+            RoomLinks l;
+            if (!links.TryGetValue(room, out l)) return null;
+            for (int i = 0; i < l.Beacons.Count; i++)
+                if (l.Beacons[i].IsLit && l.Beacons[i].PowerNet == net) return l.Beacons[i];
+            return null;
+        }
+
+        /// <summary>Any beacon in the room, powered or not (for the Rooms tab's "beacon present" mark).</summary>
+        public bool HasBeacon(Room room)
+        {
+            if (room == null) return false;
+            EnsureLinks();
+            RoomLinks l;
+            return links.TryGetValue(room, out l) && l.Beacons.Count > 0;
+        }
+
+        /// <summary>A circuit breaker on <paramref name="net"/> standing in the room, or null.</summary>
+        public Building_CircuitBreaker BreakerFor(Room room, PowerNet net)
+        {
+            if (room == null || net == null) return null;
+            EnsureLinks();
+            RoomLinks l;
+            if (!links.TryGetValue(room, out l)) return null;
+            for (int i = 0; i < l.Breakers.Count; i++)
+                if (l.Breakers[i].ControlNet == net) return l.Breakers[i];
+            return null;
+        }
+
+        /// <summary>The last evaluated report for a room on a network, or null when it has none.</summary>
+        public RoomPowerReport ReportFor(Room room, PowerNet net)
+        {
+            if (room == null || net == null) return null;
+            RoomPowerReport r;
+            return reports.TryGetValue((room, net), out r) ? r : null;
+        }
+
+        /// <summary>Re-evaluates rooms now (after a player action).</summary>
         public void RefreshBreaker(Building_CircuitBreaker breaker)
         {
             RefreshRooms(Find.TickManager.TicksGame);
         }
 
         /// <summary>
-        /// Evaluates every breaker's room, then marks the biggest-consuming room per network, then
-        /// updates beacons. Each PowerNet is scanned at most once per tick, however many breakers share it.
+        /// Builds one report per (room, network) that has a beacon or a breaker, marks the
+        /// biggest-consuming monitored room per network, then updates breakers and beacons.
+        /// Each PowerNet is scanned at most once per tick, however many rooms share it.
         /// </summary>
         private void RefreshRooms(int tick)
         {
-            breakers.RemoveAll(b => b == null || b.Destroyed || !b.Spawned || b.Map != map);
-            beacons.RemoveAll(b => b == null || b.Destroyed || !b.Spawned || b.Map != map);
+            EnsureLinks();
             if (netCacheTick != tick) { netCache.Clear(); netCacheTick = tick; }
+            reports.Clear();
             EnergeticsSettings settings = EnergeticsAppliedMod.Settings;
             float low = settings.LowBatteryPercent / 100f, crit = settings.CriticalBatteryPercent / 100f;
 
-            var reports = new List<RoomPowerReport>(breakers.Count);
-            for (int i = 0; i < breakers.Count; i++) reports.Add(BuildReport(breakers[i], tick));
-
-            // The biggest-consuming room on each network is always considered significant.
-            for (int i = 0; i < reports.Count; i++)
+            foreach (KeyValuePair<Room, RoomLinks> kv in links)
             {
-                RoomPowerReport r = reports[i];
-                if (!r.Connected || !r.Enclosed) continue;
+                foreach (Building_StatusBeacon b in kv.Value.Beacons) EnsureReport(kv.Key, b.PowerNet, tick);
+                foreach (Building_CircuitBreaker b in kv.Value.Breakers) EnsureReport(kv.Key, b.ControlNet, tick);
+            }
+
+            // Status needs a beacon (monitoring). The biggest monitored room per network always counts.
+            foreach (RoomPowerReport r in reports.Values)
+            {
+                if (!r.Monitored) { r.Status = RoomPowerStatus.Unknown; continue; }
                 bool top = true;
-                for (int j = 0; j < reports.Count && top; j++)
+                foreach (RoomPowerReport o in reports.Values)
                 {
-                    RoomPowerReport o = reports[j];
-                    if (j == i || !o.Connected || !o.Enclosed || o.NetworkId != r.NetworkId) continue;
-                    if (o.RoomWatts > r.RoomWatts || (o.RoomWatts == r.RoomWatts && j < i)) top = false;
+                    if (o == r || !o.Monitored || o.NetworkId != r.NetworkId) continue;
+                    if (o.RoomWatts > r.RoomWatts || (o.RoomWatts == r.RoomWatts && o.RoomId < r.RoomId)) { top = false; break; }
                 }
                 r.IsTopRoom = top;
                 r.Status = RoomPowerEvaluator.Evaluate(r.Network, r.RoomWatts, r.StarvedCount, top, low, crit);
             }
-            for (int i = 0; i < breakers.Count; i++) breakers[i].UpdateReport(reports[i]);
 
+            for (int i = 0; i < breakers.Count; i++)
+            {
+                Building_CircuitBreaker b = breakers[i];
+                breakers[i].UpdateReport(ReportFor(EnclosedRoomOf(b), b.ControlNet) ?? new RoomPowerReport { Tick = tick, Connected = b.ControlNet != null });
+            }
             for (int i = 0; i < beacons.Count; i++)
             {
-                Building_StatusBeacon beacon = beacons[i];
-                Room room = beacon.Position.GetRoom(map);
-                Building_CircuitBreaker paired = null;
-                if (room != null)
-                    for (int j = 0; j < breakers.Count && paired == null; j++)
-                        if (breakers[j].EnclosedRoom == room) paired = breakers[j];
-                beacon.UpdateStatus(paired);
+                Building_StatusBeacon b = beacons[i];
+                Room room = EnclosedRoomOf(b);
+                b.UpdateStatus(ReportFor(room, b.PowerNet), BreakerFor(room, b.PowerNet));
             }
         }
 
-        private RoomPowerReport BuildReport(Building_CircuitBreaker breaker, int tick)
+        private void EnsureReport(Room room, PowerNet net, int tick)
         {
-            var report = new RoomPowerReport { Tick = tick };
-            Room room = breaker.EnclosedRoom;
-            PowerNet net = breaker.ControlNet;
-            report.Enclosed = room != null;
-            report.Connected = net != null;
-            if (room == null || net == null) return report;
-
+            if (net == null || reports.ContainsKey((room, net))) return;
             PowerNetworkSnapshot snap;
             if (!netCache.TryGetValue(net, out snap))
             {
                 snap = roomScanner.ScanNet(net, null, tick);
                 netCache[net] = snap;
             }
-            report.NetworkId = snap.NetworkId;
-            report.Network = snap.Stats;
+            var report = new RoomPowerReport
+            {
+                Tick = tick,
+                Enclosed = true,
+                Connected = true,
+                RoomId = room.ID,
+                NetworkId = snap.NetworkId,
+                Network = snap.Stats,
+                Monitored = MonitorFor(room, net) != null,
+                HasBreaker = BreakerFor(room, net) != null
+            };
             for (int i = 0; i < snap.Devices.Count; i++)
             {
                 PowerDeviceRecord d = snap.Devices[i];
-                if (d.Building == null || !d.Building.Spawned || d.Building.Position.GetRoom(map) != room) continue;
+                if (d.Building == null || d.Building is Building_StatusBeacon || EnclosedRoomOf(d.Building) != room) continue;
                 report.Devices.Add(d);
                 report.RoomWatts += d.CurrentWatts;
                 if (d.Electrical == DeviceElectricalState.Unpowered && d.Switch != DeviceSwitchState.Off) report.StarvedCount++;
             }
             report.Share = RoomPowerEvaluator.Share(report.RoomWatts, snap.Stats);
-            return report;
+            reports[(room, net)] = report;
         }
 
         /// <summary>

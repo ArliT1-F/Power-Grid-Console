@@ -35,7 +35,7 @@
   <EA_State_NoDevices_Desc>There are no power consumers on this network besides the console. Generators are listed on the Overview tab.</EA_State_NoDevices_Desc>
   <EA_State_NoBatteries>No batteries</EA_State_NoBatteries>
   <EA_State_NoBatteries_Desc>No batteries are connected to this network, so there is no stored energy to fall back on when generation drops.</EA_State_NoBatteries_Desc>
-  <EA_State_NoControllable>No device on this network has an on/off switch, so everything here is read-only.</EA_State_NoControllable>
+  <EA_State_NoControllable>Nothing here can be switched from the console yet: switching needs a circuit breaker in the device's room. Devices outdoors are switched by hand.</EA_State_NoControllable>
   <EA_State_NoAlerts>All clear</EA_State_NoAlerts>
   <EA_State_NoAlerts_Desc>No power alerts have been raised for this network.</EA_State_NoAlerts_Desc>
   <EA_State_AlertsDisabled>Alerts are disabled</EA_State_AlertsDisabled>
@@ -53,11 +53,11 @@
   <EA_Overview_StorageSub>{STORED} of {CAP}</EA_Overview_StorageSub>
   <EA_Overview_NoBatteries>No batteries connected</EA_Overview_NoBatteries>
   <EA_Overview_Devices>Connected devices</EA_Overview_Devices>
-  <EA_Overview_DevicesSub>{COUNT} unpowered but switched on</EA_Overview_DevicesSub>
+  <EA_Overview_DevicesSub>{COUNT} without beacon readings</EA_Overview_DevicesSub>
   <EA_Overview_Controllable>Controllable</EA_Overview_Controllable>
-  <EA_Overview_ControllableSub>Have a vanilla on/off switch</EA_Overview_ControllableSub>
+  <EA_Overview_ControllableSub>Switch + breaker in their room</EA_Overview_ControllableSub>
   <EA_Overview_ReadOnly>Read-only</EA_Overview_ReadOnly>
-  <EA_Overview_ReadOnlySub>No switch, monitored only</EA_Overview_ReadOnlySub>
+  <EA_Overview_ReadOnlySub>No switch, no breaker, or outdoors</EA_Overview_ReadOnlySub>
   <EA_Overview_Status>Network status</EA_Overview_Status>
   <EA_Overview_Rewired>Network was rewired; rescanned</EA_Overview_Rewired>
   <EA_Overview_Updated>Updated {TICKS} ticks ago</EA_Overview_Updated>
@@ -78,7 +78,7 @@
   <EA_Devices_SortDraw>Sort: draw</EA_Devices_SortDraw>
   <EA_Devices_ActiveOnly>Active only</EA_Devices_ActiveOnly>
   <EA_Devices_ControllableOnly>Controllable only</EA_Devices_ControllableOnly>
-  <EA_Devices_Group>Group</EA_Devices_Group>
+  <EA_Devices_GroupBy>Group: {MODE}</EA_Devices_GroupBy>
   <EA_Devices_Selected>{COUNT} selected</EA_Devices_Selected>
   <EA_Devices_SelectVisible>Select visible</EA_Devices_SelectVisible>
   <EA_Devices_ClearSelection>Clear</EA_Devices_ClearSelection>
@@ -93,7 +93,7 @@
   <EA_Devices_JumpTip>Click to locate and select this device.</EA_Devices_JumpTip>
   <EA_Devices_ConfiguredTip>Rated draw: {WATTS}. The value in the table is the live measured draw.</EA_Devices_ConfiguredTip>
   <EA_Devices_ReadOnly>Read-only</EA_Devices_ReadOnly>
-  <EA_Devices_ReadOnlyTip>This device has no vanilla on/off switch, or is not owned by your colony, so it can be monitored but not switched.</EA_Devices_ReadOnlyTip>
+  <EA_Devices_ReadOnlyTip>This device has no vanilla on/off switch, or is not owned by your colony, so it cannot be switched.</EA_Devices_ReadOnlyTip>
   <EA_Devices_TurnOn>Turn on</EA_Devices_TurnOn>
   <EA_Devices_TurnOff>Turn off</EA_Devices_TurnOff>
   <EA_Devices_SwitchFailed>{DEVICE} was not switched: {REASON}.</EA_Devices_SwitchFailed>
@@ -212,7 +212,7 @@
   <EA_Settings_Recovery_Tip>Show a message when an alert clears, for example when batteries recharge above the threshold.</EA_Settings_Recovery_Tip>
   <EA_Settings_DisplayHeader>Dashboard</EA_Settings_DisplayHeader>
   <EA_Settings_ShowNonControllable>Show devices without a switch in the device list</EA_Settings_ShowNonControllable>
-  <EA_Settings_GroupByCategory>Group devices by category by default</EA_Settings_GroupByCategory>
+  <EA_Settings_Grouping>Default device grouping</EA_Settings_Grouping>
   <EA_Settings_PerformanceHeader>Performance</EA_Settings_PerformanceHeader>
   <EA_Settings_Interval>Network scan interval: {VALUE} ticks</EA_Settings_Interval>
   <EA_Settings_Reset>Reset to defaults</EA_Settings_Reset>
@@ -246,5 +246,51 @@
   <EA_RoomAlert_Label>Room power critical</EA_RoomAlert_Label>
   <EA_RoomAlert_Desc>A status beacon is red: the power grid cannot keep up and this room is a major consumer or is losing power. Select the beacon or its circuit breaker to cut the biggest consumer or the whole room.</EA_RoomAlert_Desc>
   <EA_RoomAlert_Line>Room drawing {WATTS} ({SHARE} of the network), {STARVED} device(s) without power</EA_RoomAlert_Line>
+
+  <!-- Rooms: beacons monitor, breakers control -->
+  <EA_Tab_Rooms>Rooms</EA_Tab_Rooms>
+  <EA_NoReading>no reading</EA_NoReading>
+  <EA_Yes>Yes</EA_Yes>
+  <EA_No>No</EA_No>
+  <EA_Room_Outdoors>Outdoors</EA_Room_Outdoors>
+  <EA_Room_Unnamed>Room</EA_Room_Unnamed>
+  <EA_Group_None>none</EA_Group_None>
+  <EA_Group_Category>category</EA_Group_Category>
+  <EA_Group_Room>room</EA_Group_Room>
+  <EA_Check_Outdoors>outdoors (switch it by hand)</EA_Check_Outdoors>
+  <EA_Check_NoBreaker>no circuit breaker in its room</EA_Check_NoBreaker>
+  <EA_Electrical_NoBeacon>No beacon</EA_Electrical_NoBeacon>
+  <EA_Devices_UnmonitoredTip>No powered status beacon in this device's room is connected to this network, so the console cannot measure it. Mount a status beacon on a wall of that room.</EA_Devices_UnmonitoredTip>
+  <EA_Devices_Outdoors>Outdoors</EA_Devices_Outdoors>
+  <EA_Devices_OutdoorsTip>Devices outside an enclosed room cannot be switched from the console. Use the device's own switch or a vanilla power switch, or wall the area in and add a circuit breaker.</EA_Devices_OutdoorsTip>
+  <EA_Devices_NoBreaker>No breaker</EA_Devices_NoBreaker>
+  <EA_Devices_NoBreakerTip>The console switches devices through the circuit breaker in their room. Build a circuit breaker in this room, on this network.</EA_Devices_NoBreakerTip>
+  <EA_Col_Room>Room</EA_Col_Room>
+  <EA_Col_Beacon>Beacon</EA_Col_Beacon>
+  <EA_Col_Breaker>Breaker</EA_Col_Breaker>
+  <EA_Col_Devices>Devices</EA_Col_Devices>
+  <EA_Col_Share>Share</EA_Col_Share>
+  <EA_Col_Biggest>Biggest consumer</EA_Col_Biggest>
+  <EA_Rooms_Hint>A status beacon in a room lets the console measure it; a circuit breaker lets the console switch it. Outdoor devices are measured but only switchable by hand.</EA_Rooms_Hint>
+  <EA_Rooms_OutdoorsNote>Not in a room</EA_Rooms_OutdoorsNote>
+  <EA_Rooms_BeaconTip>A powered status beacon on this network monitors the room.</EA_Rooms_BeaconTip>
+  <EA_Rooms_BreakerTip>A circuit breaker on this network lets the console switch devices in this room.</EA_Rooms_BreakerTip>
+  <EA_Rooms_NeedsBeacon>needs a beacon</EA_Rooms_NeedsBeacon>
+  <EA_Rooms_NeedsBeaconTip>Mount a status beacon in this room so the console can tell which device draws the most.</EA_Rooms_NeedsBeaconTip>
+  <EA_Rooms_NoBreakerTip>Build a circuit breaker in this room to switch it from the console.</EA_Rooms_NoBreakerTip>
+  <EA_Rooms_Manual>Manual only</EA_Rooms_Manual>
+  <EA_Rooms_Unmonitored>Unmonitored</EA_Rooms_Unmonitored>
+  <EA_Rooms_Cut>Cut room</EA_Rooms_Cut>
+  <EA_Rooms_Restore>Restore</EA_Rooms_Restore>
+  <EA_Rooms_CutBiggest>Cut biggest</EA_Rooms_CutBiggest>
+  <EA_RoomStatusShort_Unknown>Unknown</EA_RoomStatusShort_Unknown>
+  <EA_RoomStatusShort_Normal>Normal</EA_RoomStatusShort_Normal>
+  <EA_RoomStatusShort_Warning>Warning</EA_RoomStatusShort_Warning>
+  <EA_RoomStatusShort_Critical>Critical</EA_RoomStatusShort_Critical>
+  <EA_Breaker_NeedsBeacon>Needs a powered status beacon in this room to know which device draws the most.</EA_Breaker_NeedsBeacon>
+  <EA_Breaker_InspectUnmonitored>Room: {COUNT} device(s); no status beacon, so draw is not measured</EA_Breaker_InspectUnmonitored>
+  <EA_Beacon_NotInRoom>Not in an enclosed room: mount it on a wall inside a room (walls and doors; a roof is optional).</EA_Beacon_NotInRoom>
+  <EA_Beacon_NoPower>No power: not monitoring. Connect it to the room's network.</EA_Beacon_NoPower>
+  <EA_Beacon_Paired>Paired with this room's circuit breaker.</EA_Beacon_Paired>
 
 </LanguageData>

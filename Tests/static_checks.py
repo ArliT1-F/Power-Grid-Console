@@ -29,7 +29,7 @@ for prefix, e, suffixes in [('EA_ConsoleStatus_', 'ConsoleStatus', ['']), ('EA_T
                             ('EA_Category_', 'DeviceCategory', ['']), ('EA_Generator_', 'GeneratorStatus', ['']),
                             ('EA_Trend_', 'BatteryTrend', ['']), ('EA_Check_', 'ControlCheck', ['']),
                             ('EA_Switch_', 'SwitchResult', ['']), ('EA_Alert_', 'PowerAlertType', ['', '_Desc']),
-                            ('EA_Severity_', 'AlertSeverity', ['']), ('EA_RoomStatus_', 'RoomPowerStatus', ['']), ('EA_VanillaAlert_', 'AlertSeverity', ['_Desc'])]:
+                            ('EA_Severity_', 'AlertSeverity', ['']), ('EA_RoomStatus_', 'RoomPowerStatus', ['']), ('EA_RoomStatusShort_', 'RoomPowerStatus', ['']), ('EA_Group_', 'DeviceGrouping', ['']), ('EA_VanillaAlert_', 'AlertSeverity', ['_Desc'])]:
     for v in enum(e):
         for s in suffixes: used.add(prefix + v + s)
 for k in sorted(used - keys): fails.append('missing translation key ' + k)
@@ -46,7 +46,9 @@ for defs_file in glob.glob('Defs/**/*.xml', recursive=True):
         for suffix in re.findall(r'texPath \+ "(_[A-Za-z]+)"', src):
             if td.findtext('defName') == 'EA_CircuitBreaker' and suffix == '_Tripped': names.append(tex + suffix)
         if td.findtext('defName') == 'EA_StatusBeacon':
-            names += [tex + '_Off'] + [tex + '_' + v for v in enum('RoomPowerStatus')]
+            names += [f'{tex}_{v}_{r}' for v in ['Off'] + enum('RoomPowerStatus') for r in ('north', 'east', 'south', 'west')]
+        icon_path = td.findtext('uiIconPath')
+        if icon_path: check(os.path.isfile(f'Textures/{icon_path}.png'), f'missing uiIcon {icon_path}.png')
         for n in names:
             check(os.path.isfile(f'Textures/{n}.png'), f'missing texture {n}.png ({td.findtext("defName")})')
         for ext in td.iter('li'):
