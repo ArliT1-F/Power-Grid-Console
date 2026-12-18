@@ -10,7 +10,7 @@
     <graphicData>
       <texPath>Things/Building/EnergeticsApplied/PowerManagementConsole</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(2.5,2.5)</drawSize>
       <damageData>
         <cornerTL>Damage/Corner</cornerTL>
         <cornerTR>Damage/Corner</cornerTR>
