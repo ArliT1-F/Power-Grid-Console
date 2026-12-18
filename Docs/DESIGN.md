@@ -32,15 +32,25 @@ Alerts keep being evaluated while the console is wired in but unpowered: a defic
 
 When several consoles share a network, the one with the lowest thing id announces messages; every console still tracks and displays its own alerts. Only the set of active alert types and their start ticks is saved, so loading a game neither loses nor repeats notifications.
 
-## Rooms: breakers and beacons
-`IPowerControlSource` lets the console and the circuit breaker share one validated switching path. A breaker's scope is its own *enclosed* room (`ProperRoom`, not outdoors) **and** its own network; the validator adds `NotInRoom` to the usual checks. The breaker is a power transmitter (like vanilla's power switch), so it needs no power of its own. Devices it cuts are saved as references so "restore" brings back exactly those.
+## Rooms: beacons monitor, breakers control
+A device's **placement** is its enclosed room (`Room.ProperRoom`, not a doorway; a roof is optional, so a walled compound counts) or *outdoors*.
 
-Every `2 × MonitoringIntervalTicks` the map component scans each breaker's network once (shared across breakers on the same net), builds a room report (devices whose position is in the room, room draw, share of network, starved devices), marks the biggest-consuming room per network, and evaluates `RoomPowerEvaluator`:
+| Placement | Console readings (draw, powered state) | Console switching |
+|---|---|---|
+| Outdoors | yes | never: switch by hand or with a vanilla power switch |
+| Room with a powered status beacon on the console's network | yes | only if the room also has a breaker on that network |
+| Room without such a beacon | hidden ("no beacon"); network totals still exact | only if the room has a breaker on that network |
+
+Network totals (generation, consumption, storage) always come from the network itself. `IPowerControlSource.CheckScope` enforces the switching rule at action time (`Outdoors`, `NoBreaker`); a breaker's own scope is its room (`NotInRoom`). Room actions from the console run through that room's breaker, so they follow the breaker's rules exactly.
+
+The **status beacon** is a wall attachment (vanilla wall-lamp pattern: `Placeworker_AttachedToWall`, `BuildingOnTop`), draws 1 W and has no switch: it monitors whenever it is connected and powered, and goes dark (the room becomes unmonitored) when it is not. The **circuit breaker** is a power transmitter like vanilla's power switch. "Cut biggest consumer" and per-device draw at the breaker also need a beacon, since the beacon does the measuring; "cut room" and "restore" do not. Devices the breaker cut are saved as references so restore brings back exactly those.
+
+Every `2 × MonitoringIntervalTicks` the map component builds one report per (room, network) that has a beacon or breaker (each PowerNet scanned once per tick), marks the biggest-consuming monitored room per network and evaluates `RoomPowerEvaluator`:
 - network severity: critical on power deficit or critical battery, warning on generation shortfall or low battery;
-- the room counts when it is the biggest consumer among breaker rooms on that net or uses ≥ 25 % of consumption;
-- **critical** if the network is critical and the room counts or has starved devices; **warning** if the network is struggling and the room counts; otherwise **normal**.
+- the room counts when it is the biggest monitored consumer on that net or uses at least 25 % of consumption;
+- **critical** if the network is critical and the room counts or has starved devices; **warning** if the network is struggling and the room counts; otherwise **normal**. Unmonitored rooms have no status.
 
-A status beacon pairs with the breaker in its room, swaps its texture and changes its `CompGlower` colour only when the status changes (`DirtyMapMesh`), and forwards the breaker's commands. Nothing here switches anything on its own.
+Beacons swap texture and `CompGlower` colour only when their status changes (`DirtyMapMesh`). Nothing here switches anything on its own.
 
 ## Performance
 - One scan per console every `MonitoringIntervalTicks` (default 60, range 30–600), staggered by thing id.

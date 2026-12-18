@@ -6,10 +6,10 @@ Console → its PowerNet → the devices on that network → monitoring and cont
 
 - **Per-network.** Each console sees only the network it is connected to. Two isolated grids need two consoles.
 - **Monitoring.** Live consumption per device, generator output and status, battery charge and trend, and totals for generation, consumption, net balance and storage.
-- **Control.** Switch devices on or off one at a time, by selection, or by category. Switching uses the vanilla on/off switch and takes effect **immediately**: no colonist has to walk over and flick it. Devices without a switch are listed read-only.
+- **Control.** Switch devices on or off one at a time, by selection, by category or by room (through the room's circuit breaker). Switching uses the vanilla on/off switch and takes effect **immediately**: no colonist has to walk over and flick it. Devices without a switch are listed read-only.
 - **Alerts.** State-based: one message when a condition starts and (optionally) one when it resolves, never one per update. Power deficit, insufficient generation, low battery (30%), critical battery (10%) and network disconnection.
 - **Vanilla electricity only.** No power simulation of its own, no automatic switching, never writes `CompPowerTrader.PowerOn`.
-- **Circuit breakers and status beacons.** A breaker controls only its own room: cut the whole room, cut the biggest consumer, or pick a device. A beacon in the same room glows green, amber or red to show which room to act on when the grid is in trouble.
+- **Rooms: beacons monitor, breakers control.** The console measures devices in a room only if a powered, wall-mounted **status beacon** (1 W, always on) is in that room, and switches them only if a **circuit breaker** on the same network is there. Outdoor devices are measured but never switched by the console (use their own switch or a vanilla power switch). A walled compound counts as a room even without a roof. Beacons glow green / amber / red to show which room to act on; the console's **Rooms** tab lists every room with its draw, biggest consumer and cut/restore actions.
 - **Control-room furniture.** Control desk, operator chair, server rack, breaker cabinet, distribution transformer and grid schematic board, drawn to match vanilla. Rooms with a console or enough of this furniture become a **control room**.
 - RimWorld **1.6 and 1.7**. No DLC, Harmony or other mods.
 
