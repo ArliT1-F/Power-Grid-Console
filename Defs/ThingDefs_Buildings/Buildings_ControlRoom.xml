@@ -191,7 +191,8 @@
       <shadowData><volume>(1.8,1.0,1.8)</volume></shadowData>
     </graphicData>
     <size>(2,2)</size>
-    <passability>Impassable</passability>
+    <passability>PassThroughOnly</passability>
+    <pathCost>150</pathCost>
     <fillPercent>0.75</fillPercent>
     <blockWind>true</blockWind>
     <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>

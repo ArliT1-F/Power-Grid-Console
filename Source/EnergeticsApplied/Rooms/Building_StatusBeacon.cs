@@ -14,9 +14,28 @@ namespace EnergeticsApplied
     /// this room is a major consumer or losing power). Selecting it offers the controls of the
     /// circuit breaker in the same room, if there is one.
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Building_StatusBeacon : Building
     {
-        private static readonly Dictionary<string, Graphic> Graphics = new Dictionary<string, Graphic>();
+        /// <summary>One graphic per lamp state, built once on the main thread at startup.</summary>
+        private static readonly Dictionary<string, Graphic> Graphics = BuildGraphics();
+
+        private static Dictionary<string, Graphic> BuildGraphics()
+        {
+            var result = new Dictionary<string, Graphic>();
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("EA_StatusBeacon");
+            if (def?.graphicData == null) return result;
+            var suffixes = new List<string> { "_Off" };
+            foreach (RoomPowerStatus s in System.Enum.GetValues(typeof(RoomPowerStatus))) suffixes.Add("_" + s);
+            foreach (string suffix in suffixes)
+            {
+                var data = new GraphicData();
+                data.CopyFrom(def.graphicData);
+                data.texPath = def.graphicData.texPath + suffix;
+                result[suffix] = data.Graphic;
+            }
+            return result;
+        }
 
         private RoomPowerStatus shown = RoomPowerStatus.Unknown;
         private bool shownLit;
@@ -70,17 +89,8 @@ namespace EnergeticsApplied
             get
             {
                 if (!Spawned) return base.Graphic;
-                string suffix = IsLit ? "_" + Status : "_Off";
                 Graphic g;
-                if (!Graphics.TryGetValue(suffix, out g))
-                {
-                    var data = new GraphicData();
-                    data.CopyFrom(def.graphicData);
-                    data.texPath = def.graphicData.texPath + suffix;
-                    g = data.Graphic;
-                    Graphics[suffix] = g;
-                }
-                return g;
+                return Graphics.TryGetValue(IsLit ? "_" + Status : "_Off", out g) && g != null ? g : base.Graphic;
             }
         }
 

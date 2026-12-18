@@ -24,7 +24,8 @@ def enum(name):
     body = re.sub(r'///.*|//.*', '', m.group(1))
     return [re.sub(r'\s*=.*', '', x).strip() for x in body.split(',') if re.sub(r'\s*=.*', '', x).strip()]
 
-used = {k for k in re.findall(r'"(EA_[A-Za-z0-9_]+)"', src) if not k.endswith('_')}
+def_names = set(re.findall(r'GetNamed(?:SilentFail)?\("(EA_[A-Za-z0-9_]+)"\)', src))
+used = {k for k in re.findall(r'"(EA_[A-Za-z0-9_]+)"', src) if not k.endswith('_') and k not in def_names}
 for prefix, e, suffixes in [('EA_ConsoleStatus_', 'ConsoleStatus', ['']), ('EA_Tab_', 'ConsoleTab', ['']),
                             ('EA_Category_', 'DeviceCategory', ['']), ('EA_Generator_', 'GeneratorStatus', ['']),
                             ('EA_Trend_', 'BatteryTrend', ['']), ('EA_Check_', 'ControlCheck', ['']),
@@ -55,6 +56,9 @@ for defs_file in glob.glob('Defs/**/*.xml', recursive=True):
             if ext.get('Class', '').startswith('EnergeticsApplied.'):
                 cls_name = ext.get('Class').split('.', 1)[1]
                 check(re.search(r'class ' + cls_name + r'\b', src) is not None, f'{td.findtext("defName")}: unknown class {cls_name}')
+        if td.findtext('passability') == 'Impassable':
+            fp = float(td.findtext('fillPercent') or 1)
+            check(fp >= 1.0, f"{td.findtext('defName')}: Impassable needs fillPercent 1 (vanilla config error: can be shot/seen over)")
         tc = td.findtext('thingClass')
         if tc and tc.startswith('EnergeticsApplied.'):
             check(re.search(r'class ' + tc.split('.', 1)[1] + r'\b', src) is not None, f'unknown thingClass {tc}')

@@ -13,13 +13,25 @@ namespace EnergeticsApplied
     /// room (remembering what it cut, so restoring brings back exactly those devices), cut the
     /// biggest consumer, or switch any one device from a list sorted by draw.
     /// </summary>
+    [StaticConstructorOnStartup]
     public class Building_CircuitBreaker : Building, IPowerControlSource
     {
         private List<Building> cutByBreaker = new List<Building>();
         private RoomPowerReport report = RoomPowerReport.None;
         private bool lastTripped;
 
-        private static Graphic trippedGraphic;
+        /// <summary>Lever-down sprite, built once on the main thread at startup (assets may not load elsewhere).</summary>
+        private static readonly Graphic TrippedGraphic = BuildTrippedGraphic();
+
+        private static Graphic BuildTrippedGraphic()
+        {
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("EA_CircuitBreaker");
+            if (def?.graphicData == null) return null;
+            var data = new GraphicData();
+            data.CopyFrom(def.graphicData);
+            data.texPath = def.graphicData.texPath + "_Tripped";
+            return data.Graphic;
+        }
 
         public RoomPowerReport Report => report;
         public bool HasCut => cutByBreaker.Count > 0;
@@ -70,10 +82,7 @@ namespace EnergeticsApplied
         {
             get
             {
-                if (!HasCut) return base.Graphic;
-                if (trippedGraphic == null)
-                    trippedGraphic = GraphicDatabase.Get<Graphic_Single>(def.graphicData.texPath + "_Tripped", ShaderDatabase.Cutout, def.graphicData.drawSize, Color.white);
-                return trippedGraphic;
+                return HasCut && TrippedGraphic != null ? TrippedGraphic : base.Graphic;
             }
         }
 
