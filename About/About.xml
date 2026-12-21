@@ -8,9 +8,11 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Adds the Power Management Console: a buildable terminal that monitors and controls the electrical network it is wired into.
+  <description>A control room for your power grid. Build the Power Management Console, wire it into a network and open its Power tab to see every device's live draw, your generators, batteries and alerts, and switch devices off instantly, one at a time, by selection or by category.
 
-The console lists every device on its network with live consumption, shows generators and batteries, totals generation, consumption and storage, and lets you switch devices on or off one at a time, by selection or by category. It raises state-based alerts for power deficits, insufficient generation, low and critical battery charge and network disconnection.
+Wall-mounted status beacons (1 W) report each room's power use and light up green, amber or red. A circuit breaker lets the console switch devices inside its room, or cut a whole room at once. Devices outside your walls stay visible but can only be switched by hand or with a vanilla switch.
 
-Energetics Applied uses RimWorld's own electricity and the vanilla on/off switch. It never simulates power itself and never switches anything on its own. No DLC, Harmony or other mods required.</description>
+Also adds control-room furniture (control desk, operator chair, server rack, breaker cabinet, transformer, grid status board) and a Control Room room type.
+
+Uses RimWorld's own electricity and the vanilla on/off switch, and never switches anything by itself. Works with VFE Power, Rimatomics, Rimefeller and Progression: Power. No DLC, Harmony or other mods required.</description>
 </ModMetaData>
