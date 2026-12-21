@@ -22,6 +22,10 @@ namespace EnergeticsApplied
         public int GeneratorCount;
         public int BatteryCount;
         public int StunnedBatteryCount;
+        /// <summary>Capacitor-type storage, reported separately from the battery reserve.</summary>
+        public int CapacitorCount;
+        public float CapacitorStoredWattDays;
+        public float CapacitorCapacityWattDays;
 
         public float NetWatts => GenerationWatts - ConsumptionWatts;
 

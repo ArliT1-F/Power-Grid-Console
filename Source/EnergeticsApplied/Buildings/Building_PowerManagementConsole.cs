@@ -30,32 +30,6 @@ namespace EnergeticsApplied
             return rooms.BreakerFor(room, ControlNet) != null ? ControlCheck.Ok : ControlCheck.NoBreaker;
         }
 
-        public override IEnumerable<Gizmo> GetGizmos()
-        {
-            foreach (Gizmo g in base.GetGizmos()) yield return g;
-            if (Faction != Faction.OfPlayer) yield break;
-            yield return new Command_Action
-            {
-                defaultLabel = "EA_OpenConsole".Translate(),
-                defaultDesc = "EA_OpenConsole_Desc".Translate(),
-                icon = EnergeticsTextures.OpenConsoleIcon,
-                action = OpenConsole
-            };
-        }
-
-        public void OpenConsole()
-        {
-            if (!Spawned) return;
-            Monitor?.RefreshNow();
-            Window_PowerManagement existing = Find.WindowStack.WindowOfType<Window_PowerManagement>();
-            if (existing != null)
-            {
-                if (existing.Console == this) { existing.Close(); return; }
-                existing.Close(false);
-            }
-            Find.WindowStack.Add(new Window_PowerManagement(this));
-        }
-
         public override string GetInspectString()
         {
             var sb = new StringBuilder();
@@ -87,7 +61,6 @@ namespace EnergeticsApplied
     [StaticConstructorOnStartup]
     public static class EnergeticsTextures
     {
-        public static readonly Texture2D OpenConsoleIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/OpenConsole");
         public static readonly Texture2D BreakerCutIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerCut");
         public static readonly Texture2D BreakerRestoreIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerRestore");
         public static readonly Texture2D BreakerBiggestIcon = ContentFinder<Texture2D>.Get("UI/EnergeticsApplied/BreakerBiggest");

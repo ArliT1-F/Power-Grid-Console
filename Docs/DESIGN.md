@@ -56,7 +56,7 @@ Beacons swap texture and `CompGlower` colour only when their status changes (`Di
 - One scan per console every `MonitoringIntervalTicks` (default 60, range 30–600), staggered by thing id.
 - While the dashboard is open it refreshes the snapshot every 30 ticks; no scans happen while paused except straight after a switch.
 - The device list model rebuilds only when the snapshot version or a filter changes; rows draw only for the visible scroll range.
-- Despawned or destroyed consoles are dropped by the map component; the window closes itself when its console is gone or the map changes.
+- Despawned or destroyed consoles are dropped by the map component; the inspect tab simply disappears when its console is deselected or destroyed.
 
 ## Compatibility
 Built and verified against RimWorld **1.7.5028** assemblies (zero warnings). The 1.6 binary uses the same source and APIs, all of which predate 1.6, but has not yet been compiled against 1.6 assemblies; see TESTING.md.

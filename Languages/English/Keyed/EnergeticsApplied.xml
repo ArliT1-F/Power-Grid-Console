@@ -4,8 +4,6 @@
   <!-- General -->
   <EA_ModName>Energetics Applied</EA_ModName>
   <EA_None>None</EA_None>
-  <EA_OpenConsole>Open console</EA_OpenConsole>
-  <EA_OpenConsole_Desc>Open the power management dashboard for the network this console is wired into.</EA_OpenConsole_Desc>
   <EA_Inspect_Status>Console: {STATUS}</EA_Inspect_Status>
   <EA_Inspect_Summary>{DEVICES} devices on network, balance {NET}</EA_Inspect_Summary>
   <EA_Inspect_Alerts>{COUNT} active power alert(s)</EA_Inspect_Alerts>
@@ -16,52 +14,32 @@
   <EA_ConsoleStatus_Disconnected>Disconnected</EA_ConsoleStatus_Disconnected>
 
   <!-- Window chrome -->
-  <EA_Header_Subtitle>Electrical network monitoring and control · this console's network only</EA_Header_Subtitle>
-  <EA_Header_Alerts>{COUNT} alert(s)</EA_Header_Alerts>
-  <EA_Header_NoAlerts>No alerts</EA_Header_NoAlerts>
-  <EA_Header_Net>Balance {NET}</EA_Header_Net>
   <EA_Tab_Overview>Overview</EA_Tab_Overview>
   <EA_Tab_Devices>Devices</EA_Tab_Devices>
   <EA_Tab_Batteries>Batteries</EA_Tab_Batteries>
-  <EA_Tab_Alerts>Alerts</EA_Tab_Alerts>
 
   <!-- Dashboard states -->
   <EA_State_NoNetwork>No connected network</EA_State_NoNetwork>
   <EA_State_NoNetwork_Desc>This console is not wired into a power network. Connect it with power conduit to monitor and control the devices on that network.</EA_State_NoNetwork_Desc>
   <EA_State_Unpowered>Console without power. Readings are shown, but switching is disabled until the console is powered again.</EA_State_Unpowered>
-  <EA_State_Empty>Empty network</EA_State_Empty>
-  <EA_State_Empty_Desc>Nothing else is connected to this network yet. Devices, generators and batteries will appear here as soon as they are wired in.</EA_State_Empty_Desc>
   <EA_State_NoDevices>No connected devices</EA_State_NoDevices>
   <EA_State_NoDevices_Desc>There are no power consumers on this network besides the console. Generators are listed on the Overview tab.</EA_State_NoDevices_Desc>
   <EA_State_NoBatteries>No batteries</EA_State_NoBatteries>
   <EA_State_NoBatteries_Desc>No batteries are connected to this network, so there is no stored energy to fall back on when generation drops.</EA_State_NoBatteries_Desc>
   <EA_State_NoControllable>Nothing here can be switched from the console yet: switching needs a circuit breaker in the device's room. Devices outdoors are switched by hand.</EA_State_NoControllable>
-  <EA_State_NoAlerts>All clear</EA_State_NoAlerts>
-  <EA_State_NoAlerts_Desc>No power alerts have been raised for this network.</EA_State_NoAlerts_Desc>
-  <EA_State_AlertsDisabled>Alerts are disabled</EA_State_AlertsDisabled>
   <EA_State_AlertsDisabled_Desc>Turn alerts back on in the mod settings to track deficits, battery levels and disconnections.</EA_State_AlertsDisabled_Desc>
 
   <!-- Overview -->
   <EA_Overview_Generation>Generation</EA_Overview_Generation>
   <EA_Overview_Generators>{COUNT} generator(s)</EA_Overview_Generators>
   <EA_Overview_Consumption>Consumption</EA_Overview_Consumption>
-  <EA_Overview_ActiveDevices>{COUNT} device(s) drawing power</EA_Overview_ActiveDevices>
   <EA_Overview_Balance>Net balance</EA_Overview_Balance>
   <EA_Overview_Draining>Consumers exceed generation</EA_Overview_Draining>
   <EA_Overview_Surplus>Generation covers demand</EA_Overview_Surplus>
   <EA_Overview_Storage>Battery storage</EA_Overview_Storage>
-  <EA_Overview_StorageSub>{STORED} of {CAP}</EA_Overview_StorageSub>
   <EA_Overview_NoBatteries>No batteries connected</EA_Overview_NoBatteries>
   <EA_Overview_Devices>Connected devices</EA_Overview_Devices>
-  <EA_Overview_DevicesSub>{COUNT} without beacon readings</EA_Overview_DevicesSub>
   <EA_Overview_Controllable>Controllable</EA_Overview_Controllable>
-  <EA_Overview_ControllableSub>Switch + breaker in their room</EA_Overview_ControllableSub>
-  <EA_Overview_ReadOnly>Read-only</EA_Overview_ReadOnly>
-  <EA_Overview_ReadOnlySub>No switch, no breaker, or outdoors</EA_Overview_ReadOnlySub>
-  <EA_Overview_Status>Network status</EA_Overview_Status>
-  <EA_Overview_Rewired>Network was rewired; rescanned</EA_Overview_Rewired>
-  <EA_Overview_Updated>Updated {TICKS} ticks ago</EA_Overview_Updated>
-  <EA_Overview_ActiveAlerts>Active alerts</EA_Overview_ActiveAlerts>
   <EA_Overview_AllClear>No active alerts. The network is operating normally.</EA_Overview_AllClear>
   <EA_Overview_GeneratorList>Generators</EA_Overview_GeneratorList>
   <EA_Overview_NoGenerators>No generators on this network.</EA_Overview_NoGenerators>
@@ -87,7 +65,6 @@
   <EA_Devices_CategoryActions>Category switch</EA_Devices_CategoryActions>
   <EA_Devices_CategoryOn>{CATEGORY}: switch all ON</EA_Devices_CategoryOn>
   <EA_Devices_CategoryOff>{CATEGORY}: switch all OFF</EA_Devices_CategoryOff>
-  <EA_Devices_ControlsOffline>Controls offline: console has no power</EA_Devices_ControlsOffline>
   <EA_Devices_SelectGroup>Select group</EA_Devices_SelectGroup>
   <EA_Devices_NoMatches>No devices match the current filters.</EA_Devices_NoMatches>
   <EA_Devices_JumpTip>Click to locate and select this device.</EA_Devices_JumpTip>
@@ -99,14 +76,9 @@
   <EA_Devices_SwitchFailed>{DEVICE} was not switched: {REASON}.</EA_Devices_SwitchFailed>
 
   <EA_Col_Device>Device</EA_Col_Device>
-  <EA_Col_Category>Category</EA_Col_Category>
   <EA_Col_Draw>Draw</EA_Col_Draw>
   <EA_Col_Switch>Switch</EA_Col_Switch>
   <EA_Col_Electrical>Electrical</EA_Col_Electrical>
-  <EA_Col_Control>Control</EA_Col_Control>
-  <EA_Col_Battery>Battery</EA_Col_Battery>
-  <EA_Col_Charge>Charge</EA_Col_Charge>
-  <EA_Col_Stored>Stored / capacity</EA_Col_Stored>
   <EA_Col_State>State</EA_Col_State>
 
   <EA_Switch_On>ON</EA_Switch_On>
@@ -151,9 +123,6 @@
 
   <!-- Batteries -->
   <EA_Batteries_Stored>Stored energy</EA_Batteries_Stored>
-  <EA_Batteries_Capacity>Total capacity</EA_Batteries_Capacity>
-  <EA_Batteries_Count>{COUNT} batteries</EA_Batteries_Count>
-  <EA_Batteries_Aggregate>Aggregate charge</EA_Batteries_Aggregate>
   <EA_Batteries_AggregateSub>Total stored ÷ total capacity</EA_Batteries_AggregateSub>
   <EA_Batteries_Trend>Trend</EA_Batteries_Trend>
   <EA_Batteries_TrendSub>{CHARGING} charging · {DISCHARGING} discharging</EA_Batteries_TrendSub>
@@ -181,13 +150,7 @@
   <EA_AlertDetail_PowerDeficit>{COUNT} device(s) starved, short by {WATTS}</EA_AlertDetail_PowerDeficit>
   <EA_AlertDetail_InsufficientGeneration>Short by {WATTS}</EA_AlertDetail_InsufficientGeneration>
   <EA_AlertDetail_Battery>Storage at {PERCENT}</EA_AlertDetail_Battery>
-  <EA_Alerts_Current>Current</EA_Alerts_Current>
   <EA_Alerts_History>Recent history</EA_Alerts_History>
-  <EA_Alerts_Condition>Condition: {VALUE}</EA_Alerts_Condition>
-  <EA_Alerts_Network>Network: {VALUE}</EA_Alerts_Network>
-  <EA_Alerts_NetworkThis>this console's network</EA_Alerts_NetworkThis>
-  <EA_Alerts_NetworkPrevious>previous wiring</EA_Alerts_NetworkPrevious>
-  <EA_Alerts_NetworkNone>none</EA_Alerts_NetworkNone>
   <EA_Alerts_ActiveFor>Active for {TIME}</EA_Alerts_ActiveFor>
   <EA_Alerts_Resolved>Resolved {TIME} ago</EA_Alerts_Resolved>
   <EA_Alerts_Cleared>Cleared {TIME} ago (no longer monitored)</EA_Alerts_Cleared>
@@ -268,7 +231,6 @@
   <EA_Col_Room>Room</EA_Col_Room>
   <EA_Col_Beacon>Beacon</EA_Col_Beacon>
   <EA_Col_Breaker>Breaker</EA_Col_Breaker>
-  <EA_Col_Devices>Devices</EA_Col_Devices>
   <EA_Col_Share>Share</EA_Col_Share>
   <EA_Col_Biggest>Biggest consumer</EA_Col_Biggest>
   <EA_Rooms_Hint>A status beacon in a room lets the console measure it; a circuit breaker lets the console switch it. Outdoor devices are measured but only switchable by hand.</EA_Rooms_Hint>
@@ -292,5 +254,23 @@
   <EA_Beacon_NotInRoom>Not in an enclosed room: mount it on a wall inside a room (walls and doors; a roof is optional).</EA_Beacon_NotInRoom>
   <EA_Beacon_NoPower>No power: not monitoring. Connect it to the room's network.</EA_Beacon_NoPower>
   <EA_Beacon_Paired>Paired with this room's circuit breaker.</EA_Beacon_Paired>
+
+  <!-- Inspect tab -->
+  <EA_Batteries_AggregateLine>Aggregate charge {PERCENT}</EA_Batteries_AggregateLine>
+  <EA_Batteries_CapacitorTag>(capacitor)</EA_Batteries_CapacitorTag>
+  <EA_Batteries_Capacitors>Capacitors ({COUNT})</EA_Batteries_Capacitors>
+  <EA_Batteries_CapacitorsTip>Burst storage such as pulsed power capacitors. Listed here, but not counted in the battery reserve or its alerts, because weapons drain it in bursts.</EA_Batteries_CapacitorsTip>
+  <EA_Header_AlertsLabel>Alerts</EA_Header_AlertsLabel>
+  <EA_Header_Balance>Balance</EA_Header_Balance>
+  <EA_Header_ControlsOffline>Controls offline: console has no power</EA_Header_ControlsOffline>
+  <EA_Header_Status>Console</EA_Header_Status>
+  <EA_ITab_Power>Power</EA_ITab_Power>
+  <EA_Overview_AlertsHeading>Alerts</EA_Overview_AlertsHeading>
+  <EA_Overview_ControllableTip>Devices the console can switch: they have an on/off switch and stand in a room with a circuit breaker on this network.</EA_Overview_ControllableTip>
+  <EA_Overview_NetworkHeading>Network</EA_Overview_NetworkHeading>
+  <EA_Overview_Unmonitored>Without beacon readings</EA_Overview_Unmonitored>
+  <EA_Rooms_CutBiggestTip>Switch off the device drawing the most power in this room.</EA_Rooms_CutBiggestTip>
+  <EA_Rooms_CutTip>Switch off every switchable device in this room, through its circuit breaker.</EA_Rooms_CutTip>
+  <EA_Rooms_RestoreTip>Switch back on what the breaker cut, or everything in the room if it cut nothing.</EA_Rooms_RestoreTip>
 
 </LanguageData>

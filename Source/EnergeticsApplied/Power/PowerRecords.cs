@@ -82,6 +82,8 @@ namespace EnergeticsApplied
         public float StoredWattDays;
         public float CapacityWattDays;
         public bool StunnedByEmp;
+        /// <summary>Burst storage (e.g. Rimatomics PPC): listed, but kept out of the battery reserve and alerts.</summary>
+        public bool IsCapacitor;
         public BatteryTrend Trend;
         /// <summary>Change rate in watts between the last two scans; null on the first observation.</summary>
         public float? TrendWatts;

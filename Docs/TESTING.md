@@ -4,7 +4,7 @@ Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, an
 
 | # | Scenario | Steps | Expected |
 |---|---|---|---|
-| 1 | Single network | Build console + generator + 3 benches + 1 battery, wire together. Open console. | All devices listed, totals match the vanilla power readout on a conduit. Console not in device list. |
+| 1 | Single network | Build console + generator + 3 benches + 1 battery, wire together. Select the console and open its **Power** tab. | All devices listed, totals match the vanilla power readout on a conduit. Console not in device list. |
 | 2 | Two isolated networks | Second grid with its own console, no conduit between. | Each console lists only its own grid. Switching in one never affects the other. |
 | 3 | New device | Wire in a new lamp while the dashboard is open. | Appears within ~1 s at 1x. |
 | 4 | Device destroyed | Deconstruct a listed device (dashboard open, device selected for bulk). | Disappears; selection drops it; no errors. |
@@ -20,7 +20,7 @@ Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, an
 | 14 | Recovery | Restore generation. | One *resolved* message per condition (if enabled in settings). |
 | 15 | Console disconnection | Deconstruct the conduit to the console. | *Network disconnected* alert; dashboard shows *No connected network*; reconnect resolves it. |
 | 16 | Console unpowered | Flick the console off. | Readings stay visible with an *unpowered* banner; all switch buttons disabled. |
-| 17 | Console destruction | Destroy the console with the dashboard open. | Window closes; no errors. |
+| 17 | Console destruction | Destroy the console with its Power tab open. | Tab closes with the selection; no errors. |
 | 18 | Topology change | Split the grid by removing a conduit, then rejoin. | Lists update to the console's current side only. |
 | 19 | Save / load | Save with an active low-battery alert, reload. | Alert still active, **no** repeat message; dashboard repopulates. |
 | 20 | Map unload / reload | Console on a temporary map (caravan site), leave and return / or reload. | No errors; console works after returning. |
@@ -40,3 +40,12 @@ Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, an
 | 23 | Settings | Change thresholds, interval, grouping. | Take effect without restart; values persist. |
 
 Offline (no game): `python3 Tests/static_checks.py` and `dotnet run --project Tests/EnergeticsApplied.Tests.csproj -c Release`.
+
+## Mod compatibility
+
+| # | Mods | Check | Expected |
+|---|------|-------|----------|
+| 35 | Vanilla Furniture Expanded – Power | Wire a nuclear reactor, chemfuel/gas generators and VFE batteries to a console. | All generators listed under generation (including the nuclear reactor); VFE batteries counted in storage. |
+| 36 | Rimatomics | Wire turbines, a transformer and a pulsed power capacitor. | Running turbines count as generation; capacitors listed as "(capacitor)" and kept out of the battery reserve and its alerts. |
+| 37 | Rimefeller | Wire fuel power plants. | Listed as generators; switchable from the console when inside a breaker room. |
+| 38 | Progression: Power | Start a new colony. | Circuit breaker and status beacon need Electricity **and** Power switch research; without the mod, Electricity only. |

@@ -41,7 +41,7 @@ Source/EnergeticsApplied/
   Control/     PowerControlValidator, PowerDeviceController, PowerBulkController
   Analytics/   PowerAlertManager (state machine), notifier, vanilla Alert classes
   Rooms/       Control-room room role and its furniture marker
-  UI/          Window_PowerManagement, four panels, theme, device list model
+  UI/          ITab_PowerConsole (inspect tab), four panels, theme, device list model
   Utilities/   Formatting and pure math
 ```
 

@@ -214,11 +214,28 @@ namespace EnergeticsApplied
             lastTick = -1;
         }
 
+        /// <summary>
+        /// A trader counts as a generator when it is a vanilla power plant, declares its output as a
+        /// negative consumption in XML, or is producing power right now. The last case covers mods
+        /// whose generators are declared as consumers and only produce at runtime (e.g. Rimatomics
+        /// turbines and transformers), so their output is never missing from the generation total.
+        /// </summary>
         private static bool IsGenerator(CompPowerTrader trader)
         {
             if (trader is CompPowerPlant) return true;
-            // Generators declare their output as a negative consumption in XML.
-            return trader.Props != null && trader.Props.PowerConsumption < 0f;
+            if (trader.Props != null && trader.Props.PowerConsumption < 0f) return true;
+            float output = trader.PowerOutput;
+            return trader.PowerOn && Finite(output) && output > 0.01f;
+        }
+
+        /// <summary>
+        /// Short-cycle storage that should not count as the colony's battery reserve, e.g. Rimatomics'
+        /// pulsed power capacitors, which energy weapons drain in bursts. Matched by type name so no
+        /// reference to the other mod is needed.
+        /// </summary>
+        private static bool IsCapacitor(CompPowerBattery battery)
+        {
+            return battery.GetType() != typeof(CompPowerBattery) && battery.GetType().Name.IndexOf("Capacitor", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static PowerDeviceRecord ReadDevice(Building building, CompPowerTrader trader, PowerNetworkStatistics stats)
@@ -293,7 +310,8 @@ namespace EnergeticsApplied
                 Label = building.LabelCap,
                 StoredWattDays = stored,
                 CapacityWattDays = capacity,
-                StunnedByEmp = battery.StunnedByEMP
+                StunnedByEmp = battery.StunnedByEMP,
+                IsCapacitor = IsCapacitor(battery)
             };
 
             float previous;
@@ -304,6 +322,13 @@ namespace EnergeticsApplied
             }
             nextStored[r.ThingId] = stored;
 
+            if (r.IsCapacitor)
+            {
+                stats.CapacitorCount++;
+                stats.CapacitorStoredWattDays += stored;
+                stats.CapacitorCapacityWattDays += capacity;
+                return r;
+            }
             stats.BatteryCount++;
             if (r.StunnedByEmp) stats.StunnedBatteryCount++;
             stats.StoredWattDays += stored;

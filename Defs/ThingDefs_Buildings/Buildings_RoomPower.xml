@@ -42,6 +42,7 @@
     <uiOrder>2210</uiOrder>
     <researchPrerequisites>
       <li>Electricity</li>
+      <li MayRequire="ferny.progressionpower">Ferny_PowerSwitch</li>
     </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
@@ -109,6 +110,7 @@ Its lamp shows the room's status. Green: fine. Amber: the grid is struggling and
     <uiOrder>2211</uiOrder>
     <researchPrerequisites>
       <li>Electricity</li>
+      <li MayRequire="ferny.progressionpower">Ferny_PowerSwitch</li>
     </researchPrerequisites>
     <comps>
       <li Class="CompProperties_Power">
