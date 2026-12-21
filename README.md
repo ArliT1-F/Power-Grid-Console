@@ -11,16 +11,15 @@ Console → its PowerNet → the devices on that network → monitoring and cont
 - **Vanilla electricity only.** No power simulation of its own, no automatic switching, never writes `CompPowerTrader.PowerOn`.
 - **Rooms: beacons monitor, breakers control.** The console measures devices in a room only if a powered, wall-mounted **status beacon** (1 W, always on) is in that room, and switches them only if a **circuit breaker** on the same network is there. Outdoor devices are measured but never switched by the console (use their own switch or a vanilla power switch). A walled compound counts as a room even without a roof. Beacons glow green / amber / red to show which room to act on; the console's **Rooms** tab lists every room with its draw, biggest consumer and cut/restore actions.
 - **Control-room furniture.** Control desk, operator chair, server rack, breaker cabinet, distribution transformer and grid schematic board, drawn to match vanilla. Rooms with a console or enough of this furniture become a **control room**.
-- RimWorld **1.6 and 1.7**. No DLC, Harmony or other mods.
+- RimWorld **1.7**. No DLC, Harmony or other mods.
 
 ## Building
 
 | Game | Command | Output |
 |---|---|---|
 | 1.7 (Waylith, needs .NET 10 SDK) | `RIMWORLD_DIR=/path/to/RimWorld ./build.sh` | `1.7/Assemblies/EnergeticsApplied.dll` |
-| 1.6 (Unity/Mono) | `RIMWORLD_MANAGED_DIR=/path/to/RimWorld/RimWorldLinux_Data/Managed ./build.sh` | `1.6/Assemblies/EnergeticsApplied.dll` |
 
-`LoadFolders.xml` routes each game version to its own assembly folder, so the two binaries never mix.
+`LoadFolders.xml` loads the assembly from `1.7/Assemblies`.
 
 Offline checks (no game needed):
 

@@ -73,7 +73,8 @@ about = open('About/About.xml').read()
 mod_version = re.search(r'<modVersion>([^<]+)</modVersion>', about).group(1)
 proj_version = re.search(r'<Version>([^<]+)</Version>', open('Source/EnergeticsApplied/EnergeticsApplied.csproj').read()).group(1)
 check(mod_version == proj_version, f'About modVersion {mod_version} != csproj Version {proj_version}')
-for v in ('1.6', '1.7'):
+check('<li>1.6</li>' not in about and '<v1.6>' not in open('LoadFolders.xml').read(), '1.6 is no longer supported')
+for v in ('1.7',):
     check(f'<li>{v}</li>' in about, f'About.xml missing supportedVersion {v}')
     check(f'<v{v}>' in open('LoadFolders.xml').read(), f'LoadFolders missing v{v}')
 check('Harmony' not in src and 'System.Reflection' not in src, 'no Harmony or reflection')

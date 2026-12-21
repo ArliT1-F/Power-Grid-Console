@@ -1,6 +1,6 @@
 # In-game test plan
 
-Compiling is not proof that it works. Tick each item in **both** 1.6 and 1.7, and check `Player.log` for errors and warnings after each section. Dev mode helps: *god mode* for instant building, *Add/Remove power* debug actions, and `Damage → EMP` for battery stun.
+Compiling is not proof that it works. Tick each item in RimWorld 1.7, and check `Player.log` for errors and warnings after each section. Dev mode helps: *god mode* for instant building, *Add/Remove power* debug actions, and `Damage → EMP` for battery stun.
 
 | # | Scenario | Steps | Expected |
 |---|---|---|---|

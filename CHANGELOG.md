@@ -12,4 +12,4 @@
 - Status beacon: wall-mounted, 1 W, no switch. Monitors its room and reports to consoles on the same network; glows green / amber / red; red when the grid is critical and the room is a major consumer or losing power. Selecting it offers the room breaker's controls. A "Room power critical" alert points to red beacons.
 - Console rules: per-device readings inside a room need a beacon there; console switching needs a breaker there; outdoor devices are measured but only switched by hand. New Rooms tab; device list can group by room.
 - "Control room" room type: rooms with a console or enough control-room furniture are named accordingly.
-- RimWorld 1.6 and 1.7. No DLC, Harmony or other dependencies.
+- RimWorld 1.7. No DLC, Harmony or other dependencies.
