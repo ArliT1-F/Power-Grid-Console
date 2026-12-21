@@ -8,7 +8,8 @@ from PIL import Image
 
 import pathlib
 OUT = str(pathlib.Path(__file__).resolve().parents[2])
-SS = 4                      # supersample factor
+SS = 4                      # geometry units per base pixel (all coordinates below assume this)
+RES = 4                     # output resolution multiplier: 4 -> 256 px per cell (base art is 64 px per cell)
 CANVAS = 136                # final px: body plus a thin margin for the outline (drawSize 2.125)
 BODY = 128                  # 2x2 footprint at 64 px/cell
 C = CANVAS * SS
@@ -158,23 +159,23 @@ def details(c):
         c.arc(x0 + S * lx - 2, ly - 2, 2.5, 0, 2 * math.pi); src(c, 0xFFFFFF, 0.6); c.fill()
 
 def render(angle_deg):
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, C, C)
-    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, C * RES, C * RES)
+    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(RES, RES)
     housing(c)
     c.save(); c.translate(C / 2, C / 2 - B * 0.05); c.rotate(math.radians(angle_deg)); c.translate(-C / 2, -(C / 2 - B * 0.05))
     details(c)
     c.restore()
     # re-stroke the housing outline so rotated details never sit on top of it
     rr(c, M, M, B, B, 22); c.set_line_width(18); src(c, OUTLINE); c.stroke()
-    buf = np.frombuffer(surf.get_data(), np.uint8).reshape(C, C, 4)
+    buf = np.frombuffer(surf.get_data(), np.uint8).reshape(C * RES, C * RES, 4)
     img = Image.fromarray(buf[..., [2, 1, 0, 3]].copy(), 'RGBA')
     # un-premultiply
     a = np.array(img).astype(np.float32); al = a[..., 3:4] / 255.0
     a[..., :3] = np.where(al > 0, a[..., :3] / np.maximum(al, 1e-6), 0)
-    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').resize((CANVAS, CANVAS), Image.LANCZOS)
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').resize((CANVAS * RES, CANVAS * RES), Image.LANCZOS)
     # faint surface grain, as in vanilla's painted metal
     arr = np.array(img).astype(np.int16); rng = np.random.default_rng(int(angle_deg) + 370)
-    noise = rng.normal(0, 2.2, arr.shape[:2]).astype(np.int16)
+    noise = rng.normal(0, 1.6, arr.shape[:2]).astype(np.int16)
     for ch in range(3): arr[..., ch] = np.clip(arr[..., ch] + noise, 0, 255)
     return Image.fromarray(arr.astype(np.uint8), 'RGBA')
 

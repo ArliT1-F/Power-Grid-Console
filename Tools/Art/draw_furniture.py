@@ -5,6 +5,7 @@ import cairocffi as cairo
 import numpy as np
 from PIL import Image
 import draw_console as dc
+from draw_console import RES
 from draw_console import rr, src, vgrad, bevel_box, gauge, screen, rivet, OUTLINE, STEEL_L, STEEL_DD, BRASS, BRASS_D, BRASS_L, SCREEN, GLYPH, GLYPH_D, LAMP_G, LAMP_A
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -20,7 +21,7 @@ def finish(surf, w, h, seed):
     buf[..., :3] = np.where(al > 0, buf[..., :3] / np.maximum(al, 1e-6), 0)
     img = Image.fromarray(np.clip(buf, 0, 255).astype(np.uint8), 'RGBA').resize((w, h), Image.LANCZOS)
     arr = np.array(img).astype(np.int16)
-    noise = np.random.default_rng(seed).normal(0, 2.2, arr.shape[:2]).astype(np.int16)
+    noise = np.random.default_rng(seed).normal(0, 1.6, arr.shape[:2]).astype(np.int16)
     for ch in range(3): arr[..., ch] = np.clip(arr[..., ch] + noise, 0, 255)
     return Image.fromarray(arr.astype(np.uint8), 'RGBA')
 
@@ -29,8 +30,8 @@ def piece(cells_w, cells_h, rot, body_fn, detail_fn, seed, radius=16, band_frac=
     The housing (with its bottom depth band) is drawn in screen space; details rotate with facing."""
     sw, sh = (cells_h, cells_w) if rot in (90, -90) else (cells_w, cells_h)
     W, H = sw * CELL + 2 * PAD, sh * CELL + 2 * PAD
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W * SS, H * SS)
-    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS, SS)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W * SS * RES, H * SS * RES)
+    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS * RES, SS * RES)
     bx, by, bw, bh = PAD, PAD, sw * CELL, sh * CELL
     band = body_fn(c, bx, by, bw, bh, radius, band_frac) if body_fn else 0
     lw, lh = cells_w * CELL, cells_h * CELL
@@ -40,7 +41,7 @@ def piece(cells_w, cells_h, rot, body_fn, detail_fn, seed, radius=16, band_frac=
     c.restore()
     if body_fn:
         rr(c, bx, by, bw, bh, radius); c.set_line_width(4.5); src(c, OUTLINE); c.stroke()
-    return finish(surf, W, H, seed)
+    return finish(surf, W * RES, H * RES, seed)
 
 def steel_body(c, x, y, w, h, r, band_frac, top=0x959595, bot=0x7E7E7E):
     band = max(6, h * band_frac) if h < w else max(6, w * band_frac * 0.9)

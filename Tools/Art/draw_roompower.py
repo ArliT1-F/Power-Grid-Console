@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 from draw_console import rr, src, vgrad, bevel_box, OUTLINE, STEEL_L, STEEL_DD, BRASS, BRASS_D, BRASS_L, LAMP_G, LAMP_A
 from draw_furniture import piece, steel_body, finish, SS
+from draw_console import RES
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TEX = ROOT / 'Textures/Things/Building/EnergeticsApplied'
@@ -32,8 +33,8 @@ def beacon_img(lens, glow, rot='north', size=64):
     with the fixture on the room-facing edge (north: bottom, east: left, south: top, west: right).
     Drawn for 'north' and rotated, so the lens always projects into the room."""
     S = size
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS, S * SS)
-    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS, SS)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS * RES, S * SS * RES)
+    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS * RES, SS * RES)
     angle = {'north': 0, 'east': 90, 'south': 180, 'west': -90}[rot]
     c.translate(S / 2, S / 2); c.rotate(math.radians(angle)); c.translate(-S / 2, -S / 2)
     r, gg, b = ((lens >> 16) & 255) / 255, ((lens >> 8) & 255) / 255, (lens & 255) / 255
@@ -53,13 +54,13 @@ def beacon_img(lens, glow, rot='north', size=64):
     c.set_source(gr); c.fill_preserve(); c.set_line_width(1.8); src(c, OUTLINE); c.stroke()
     c.set_line_width(1.2); src(c, 0x2A2A2A, 0.9); c.move_to(cx, base); c.line_to(cx, base + 7.5); c.stroke()
     c.arc(cx - 3, base + 3.5, 1.6, 0, 2 * math.pi); src(c, 0xFFFFFF, 0.7 if glow else 0.3); c.fill()
-    return finish(surf, S, S, 31)
+    return finish(surf, S * RES, S * RES, 31)
 
 def beacon_menu_icon(lens):
     """Bigger, front-on view for the architect menu and minified item."""
     S = 64
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS, S * SS)
-    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS, SS)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, S * SS * RES, S * SS * RES)
+    c = cairo.Context(surf); c.set_antialias(cairo.ANTIALIAS_BEST); c.scale(SS * RES, SS * RES)
     rr(c, 14, 10, 36, 44, 6); vgrad(c, 10, 54, 0x9A9A9A, 0x6E6E6E); c.fill_preserve(); c.set_line_width(2.5); src(c, OUTLINE); c.stroke()
     r, gg, b = ((lens >> 16) & 255) / 255, ((lens >> 8) & 255) / 255, (lens & 255) / 255
     gr = cairo.RadialGradient(29, 27, 1, 32, 31, 13)
@@ -71,7 +72,7 @@ def beacon_menu_icon(lens):
         c.move_to(32 + math.cos(ang) * 4, 31 + math.sin(ang) * 4); c.line_to(32 + math.cos(ang) * 12, 31 + math.sin(ang) * 12); c.stroke()
     for (bx, by) in [(18, 14), (46, 14), (18, 50), (46, 50)]:
         c.arc(bx, by, 1.5, 0, 2 * math.pi); src(c, STEEL_DD); c.fill()
-    return finish(surf, S, S, 32)
+    return finish(surf, S * RES, S * RES, 32)
 
 def icon(draw):
     S = 128
