@@ -3,7 +3,6 @@
 
   <!-- General -->
   <EA_ModName>Energetics Applied</EA_ModName>
-  <EA_None>None</EA_None>
   <EA_Inspect_Status>Console: {STATUS}</EA_Inspect_Status>
   <EA_Inspect_Summary>{DEVICES} devices on network, balance {NET}</EA_Inspect_Summary>
   <EA_Inspect_Alerts>{COUNT} active power alert(s)</EA_Inspect_Alerts>
@@ -260,10 +259,6 @@
   <EA_Batteries_CapacitorTag>(capacitor)</EA_Batteries_CapacitorTag>
   <EA_Batteries_Capacitors>Capacitors ({COUNT})</EA_Batteries_Capacitors>
   <EA_Batteries_CapacitorsTip>Burst storage such as pulsed power capacitors. Listed here, but not counted in the battery reserve or its alerts, because weapons drain it in bursts.</EA_Batteries_CapacitorsTip>
-  <EA_Header_AlertsLabel>Alerts</EA_Header_AlertsLabel>
-  <EA_Header_Balance>Balance</EA_Header_Balance>
-  <EA_Header_ControlsOffline>Controls offline: console has no power</EA_Header_ControlsOffline>
-  <EA_Header_Status>Console</EA_Header_Status>
   <EA_ITab_Power>Power</EA_ITab_Power>
   <EA_Overview_AlertsHeading>Alerts</EA_Overview_AlertsHeading>
   <EA_Overview_ControllableTip>Devices the console can switch: they have an on/off switch and stand in a room with a circuit breaker on this network.</EA_Overview_ControllableTip>
@@ -272,5 +267,22 @@
   <EA_Rooms_CutBiggestTip>Switch off the device drawing the most power in this room.</EA_Rooms_CutBiggestTip>
   <EA_Rooms_CutTip>Switch off every switchable device in this room, through its circuit breaker.</EA_Rooms_CutTip>
   <EA_Rooms_RestoreTip>Switch back on what the breaker cut, or everything in the room if it cut nothing.</EA_Rooms_RestoreTip>
+
+  <!-- Power tab header, chips and summary line -->
+  <EA_Header_Subtitle>{COUNT} devices on its network</EA_Header_Subtitle>
+  <EA_Header_SubtitleNoNetwork>not wired to a network</EA_Header_SubtitleNoNetwork>
+  <EA_Chip_Surplus>Surplus {WATTS}</EA_Chip_Surplus>
+  <EA_Chip_Deficit>Deficit {WATTS}</EA_Chip_Deficit>
+  <EA_Chip_Batteries>Batteries {PERCENT}</EA_Chip_Batteries>
+  <EA_Chip_NoAlerts>No alerts</EA_Chip_NoAlerts>
+  <EA_Chip_Alerts>{COUNT} alerts</EA_Chip_Alerts>
+  <EA_Footer_Disconnected>Wire the console into a power network to see its readings.</EA_Footer_Disconnected>
+  <EA_Footer_Unpowered>The console has no power. Readings still update, but it can't switch anything.</EA_Footer_Unpowered>
+  <EA_Footer_Draining>Using {WATTS} more than it generates. Batteries last about {TIME}.</EA_Footer_Draining>
+  <EA_Footer_DrainingNoStorage>Using {WATTS} more than it generates, with no stored power to cover it.</EA_Footer_DrainingNoStorage>
+  <EA_Footer_Surplus>Generating {WATTS} more than it uses.</EA_Footer_Surplus>
+  <EA_Footer_Balanced>Generation matches use.</EA_Footer_Balanced>
+  <EA_Settings_CloseForScreens>Close the Power tab when another screen opens</EA_Settings_CloseForScreens>
+  <EA_Settings_CloseForScreens_Tip>Some mods open their screens as separate windows instead of main tabs, which would leave the Power tab drawn over them. With this on, the tab closes when such a screen opens.</EA_Settings_CloseForScreens_Tip>
 
 </LanguageData>

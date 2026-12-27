@@ -11,7 +11,7 @@ namespace EnergeticsApplied
     public sealed class Panel_Rooms
     {
         private Vector2 scroll;
-        private const float RowH = 30f;
+        private const float RowH = 26f;
         private const float BeaconW = 48f, BreakerW = 52f, DrawW = 66f, ShareW = 44f, BiggestW = 136f, StatusW = 74f, ActW = 156f;
 
         public void Draw(Rect r, Building_PowerManagementConsole console, PowerNetworkSnapshot snap)
@@ -86,7 +86,7 @@ namespace EnergeticsApplied
             var breaker = room.Breaker as Building_CircuitBreaker;
             bool can = !room.Outdoors && breaker != null && breaker.Spawned && snap.ControlsAvailable;
             float bw = (ActW - 8f) / 3f;
-            var cut = new Rect(x, row.y + 3f, bw, row.height - 6f);
+            var cut = new Rect(x, row.y + 2f, bw, row.height - 4f);
             var restore = new Rect(cut.xMax + 4f, cut.y, bw, cut.height);
             var shed = new Rect(restore.xMax + 4f, cut.y, bw, cut.height);
             if (ConsoleTheme.Button(cut, "EA_Rooms_Cut".Translate(), can && room.ControllableCount > 0))

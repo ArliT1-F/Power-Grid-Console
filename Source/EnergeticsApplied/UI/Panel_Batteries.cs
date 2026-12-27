@@ -49,7 +49,7 @@ namespace EnergeticsApplied
                 y += 28f;
             }
 
-            const float rh = 30f;
+            const float rh = 26f;
             var list = new Rect(r.x, y, r.width, r.yMax - y);
             var view = new Rect(0f, 0f, list.width - 16f, snap.Batteries.Count * rh);
             Widgets.BeginScrollView(list, ref scroll, view);
@@ -61,8 +61,8 @@ namespace EnergeticsApplied
                 float bf = b.Fraction ?? 0f;
                 ConsoleTheme.Label(new Rect(row.x + 4f, row.y, 170f, rh), b.IsCapacitor ? b.Label + " " + "EA_Batteries_CapacitorTag".Translate() : b.Label,
                     b.IsCapacitor ? ConsoleTheme.TextDim : ConsoleTheme.TextColor);
-                var bar = new Rect(row.x + 180f, row.y + 6f, row.width - 180f - 290f, rh - 12f);
-                ConsoleTheme.Bar(bar, bf, ConsoleTheme.ChargeBar(bf, low, crit));
+                var bar = new Rect(row.x + 180f, row.y, row.width - 180f - 290f, rh);
+                ConsoleTheme.ThinBar(bar, bf, ConsoleTheme.ChargeMeter(bf, low, crit));
                 ConsoleTheme.Label(new Rect(bar.xMax + 8f, row.y, 160f, rh),
                     PowerFormatting.WattDays(b.StoredWattDays) + " / " + PowerFormatting.WattDays(b.CapacityWattDays), ConsoleTheme.TextDim, GameFont.Tiny);
                 string state = b.StunnedByEmp ? "EA_Trend_Stunned".Translate().ToString() : ("EA_Trend_" + b.Trend).Translate().ToString();

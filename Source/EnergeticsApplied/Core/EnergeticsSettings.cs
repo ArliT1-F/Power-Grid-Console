@@ -19,6 +19,8 @@ namespace EnergeticsApplied
         public bool ShowNonControllableDevices = true;
         public DeviceGrouping DefaultGrouping = DeviceGrouping.Category;
         public int MonitoringIntervalTicks = 60;
+        /// <summary>Close the Power tab when another mod opens a full screen as a plain window.</summary>
+        public bool CloseTabForOtherScreens = true;
 
         public override void ExposeData()
         {
@@ -32,6 +34,7 @@ namespace EnergeticsApplied
             Scribe_Values.Look(ref ShowNonControllableDevices, "showNonControllableDevices", true);
             Scribe_Values.Look(ref DefaultGrouping, "defaultGrouping", DeviceGrouping.Category);
             Scribe_Values.Look(ref MonitoringIntervalTicks, "monitoringIntervalTicks", 60);
+            Scribe_Values.Look(ref CloseTabForOtherScreens, "closeTabForOtherScreens", true);
             if (Scribe.mode == LoadSaveMode.PostLoadInit || Scribe.mode == LoadSaveMode.LoadingVars) Normalize();
         }
 

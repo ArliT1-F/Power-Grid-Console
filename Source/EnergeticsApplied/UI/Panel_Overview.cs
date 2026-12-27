@@ -23,45 +23,41 @@ namespace EnergeticsApplied
             var left = new Rect(r.x, r.y, colW, r.height);
             var right = new Rect(left.xMax + Gap, r.y, colW, r.height);
 
+            ConsoleTheme.VerticalDivider(left.xMax + Gap / 2f, r.y, r.height);
             float y = left.y;
-            y += ConsoleTheme.Heading(new Rect(left.x, y, left.width, 28f), "EA_Overview_NetworkHeading".Translate());
             float rh = ConsoleTheme.RowHeight;
-            ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Generation".Translate(), PowerFormatting.Watts(s.GenerationWatts), ConsoleTheme.Good,
-                "EA_Overview_Generators".Translate(s.GeneratorCount.Named("COUNT"))); y += rh;
-            ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Consumption".Translate(), PowerFormatting.Watts(s.ConsumptionWatts), ConsoleTheme.TextColor); y += rh;
+            y += ConsoleTheme.Section(new Rect(left.x, y, left.width, 22f), "EA_Overview_NetworkHeading".Translate());
+            float scale = Mathf.Max(1f, Mathf.Max(s.GenerationWatts, s.ConsumptionWatts));
+            bool deficit = s.NetWatts < -0.5f;
+            ConsoleTheme.MeterRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Generation".Translate(), s.GenerationWatts / scale, ConsoleTheme.MeterFill,
+                PowerFormatting.Watts(s.GenerationWatts), ConsoleTheme.TextColor, "EA_Overview_Generators".Translate(s.GeneratorCount.Named("COUNT"))); y += rh;
+            ConsoleTheme.MeterRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Consumption".Translate(), s.ConsumptionWatts / scale,
+                deficit ? ConsoleTheme.MeterBad : ConsoleTheme.MeterWarn, PowerFormatting.Watts(s.ConsumptionWatts), deficit ? ConsoleTheme.Critical : ConsoleTheme.TextColor); y += rh;
+            float? frac = s.StorageFraction;
+            if (frac.HasValue)
+            {
+                EnergeticsSettings set = EnergeticsAppliedMod.Settings;
+                float low = set.LowBatteryPercent / 100f, crit = set.CriticalBatteryPercent / 100f;
+                ConsoleTheme.MeterRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Storage".Translate(), frac.Value, ConsoleTheme.ChargeMeter(frac.Value, low, crit),
+                    PowerFormatting.Percent(frac.Value), ConsoleTheme.ChargeColor(frac.Value, low, crit),
+                    PowerFormatting.WattDays(s.StoredWattDays) + " / " + PowerFormatting.WattDays(s.CapacityWattDays));
+            }
+            else ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Storage".Translate(), "EA_Overview_NoBatteries".Translate(), ConsoleTheme.TextFaint);
+            y += rh;
             ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Balance".Translate(), PowerFormatting.SignedWatts(s.NetWatts),
-                s.NetWatts < -0.5f ? ConsoleTheme.Critical : ConsoleTheme.Good,
-                s.NetWatts < -0.5f ? "EA_Overview_Draining".Translate() : "EA_Overview_Surplus".Translate()); y += rh;
+                deficit ? ConsoleTheme.Critical : ConsoleTheme.Good,
+                deficit ? "EA_Overview_Draining".Translate() : "EA_Overview_Surplus".Translate()); y += rh;
             ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Devices".Translate(), s.DeviceCount.ToString(), ConsoleTheme.TextColor); y += rh;
+            ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Controllable".Translate(), s.ControllableCount + " / " + s.DeviceCount, ConsoleTheme.TextColor,
+                "EA_Overview_ControllableTip".Translate()); y += rh;
             if (s.UnmonitoredCount > 0)
             {
                 ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Unmonitored".Translate(), s.UnmonitoredCount.ToString(), ConsoleTheme.Warn,
                     "EA_Devices_UnmonitoredTip".Translate()); y += rh;
             }
-            ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Overview_Controllable".Translate(), s.ControllableCount + " / " + s.DeviceCount, ConsoleTheme.TextColor,
-                "EA_Overview_ControllableTip".Translate()); y += rh;
 
-            y += 8f;
-            y += ConsoleTheme.Heading(new Rect(left.x, y, left.width, 28f), "EA_Overview_Storage".Translate());
-            float? frac = s.StorageFraction;
-            if (!frac.HasValue)
-            {
-                ConsoleTheme.Label(new Rect(left.x + 4f, y, left.width, rh), "EA_Overview_NoBatteries".Translate(), ConsoleTheme.TextDim);
-                y += rh;
-            }
-            else
-            {
-                EnergeticsSettings set = EnergeticsAppliedMod.Settings;
-                float low = set.LowBatteryPercent / 100f, crit = set.CriticalBatteryPercent / 100f;
-                ConsoleTheme.Bar(new Rect(left.x + 4f, y + 2f, left.width - 8f, 20f), frac.Value, ConsoleTheme.ChargeBar(frac.Value, low, crit));
-                ConsoleTheme.Label(new Rect(left.x + 4f, y + 2f, left.width - 8f, 20f), PowerFormatting.Percent(frac.Value), ConsoleTheme.TextColor, GameFont.Small, TextAnchor.MiddleCenter);
-                y += 26f;
-                ConsoleTheme.StatRow(new Rect(left.x, y, left.width, rh), "EA_Batteries_Stored".Translate(),
-                    PowerFormatting.WattDays(s.StoredWattDays) + " / " + PowerFormatting.WattDays(s.CapacityWattDays), ConsoleTheme.TextColor); y += rh;
-            }
-
-            y += 8f;
-            y += ConsoleTheme.Heading(new Rect(left.x, y, left.width, 28f), "EA_Overview_GeneratorList".Translate());
+            y += 6f;
+            y += ConsoleTheme.Section(new Rect(left.x, y, left.width, 22f), "EA_Overview_GeneratorList".Translate());
             DrawGenerators(new Rect(left.x, y, left.width, left.yMax - y), snap);
 
             DrawAlerts(right, console.Monitor);
@@ -105,7 +101,7 @@ namespace EnergeticsApplied
         private void DrawAlerts(Rect r, CompPowerNetworkMonitor monitor)
         {
             float y = r.y;
-            y += ConsoleTheme.Heading(new Rect(r.x, y, r.width, 28f), "EA_Overview_AlertsHeading".Translate());
+            y += ConsoleTheme.Section(new Rect(r.x, y, r.width, 22f), "EA_Overview_AlertsHeading".Translate());
             if (!EnergeticsAppliedMod.Settings.AlertsEnabled)
             {
                 ConsoleTheme.Label(new Rect(r.x + 4f, y, r.width - 8f, 48f), "EA_State_AlertsDisabled_Desc".Translate(), ConsoleTheme.TextDim, GameFont.Small, TextAnchor.UpperLeft);
@@ -117,7 +113,7 @@ namespace EnergeticsApplied
             active.Sort((a, b) => b.Severity.CompareTo(a.Severity));
             int resolvedCount = history.Count - active.Count;
 
-            const float alertH = 50f, histH = 24f;
+            const float alertH = 44f, histH = 22f;
             float contentH = (active.Count == 0 ? 28f : active.Count * (alertH + 4f)) + (resolvedCount > 0 ? 30f + resolvedCount * histH : 0f);
             var outer = new Rect(r.x, y, r.width, r.yMax - y);
             var view = new Rect(0f, 0f, outer.width - 16f, Mathf.Max(contentH, outer.height - 4f));
@@ -135,8 +131,8 @@ namespace EnergeticsApplied
                 Widgets.DrawLightHighlight(card);
                 Color c = ConsoleTheme.SeverityColor(a.Severity);
                 Widgets.DrawBoxSolid(new Rect(card.x, card.y, 3f, card.height), c);
-                ConsoleTheme.Label(new Rect(card.x + 10f, card.y + 2f, card.width - 14f, 22f), PowerAlert.TitleKey(a.Type).Translate(), c);
-                ConsoleTheme.Label(new Rect(card.x + 10f, card.y + 24f, card.width - 14f, 22f),
+                ConsoleTheme.Label(new Rect(card.x + 10f, card.y + 1f, card.width - 14f, 22f), PowerAlert.TitleKey(a.Type).Translate(), c);
+                ConsoleTheme.Label(new Rect(card.x + 10f, card.y + 21f, card.width - 14f, 22f),
                     PowerAlertNotifier.DetailText(a) + "  ·  " + "EA_Alerts_ActiveFor".Translate((now - a.StartTick).ToStringTicksToPeriod().Named("TIME")),
                     ConsoleTheme.TextDim, GameFont.Tiny);
                 TooltipHandler.TipRegion(card, PowerAlert.DescriptionKey(a.Type).Translate());
